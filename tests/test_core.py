@@ -66,3 +66,10 @@ def test_supabase_lockdown_revokes_api_roles():
         assert cursor.fetchone()[0] is False
         cursor.execute("SELECT relrowsecurity FROM pg_class WHERE relname = 'auth_user'")
         assert cursor.fetchone()[0] is True
+
+
+def test_http_redirects_to_https_in_production(client, settings):
+    settings.SECURE_SSL_REDIRECT = True
+    response = client.get(reverse("core:home"))
+    assert response.status_code == 301
+    assert response["Location"].startswith("https://")
