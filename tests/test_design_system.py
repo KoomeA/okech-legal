@@ -78,3 +78,10 @@ def test_unknown_page_uses_branded_404(client, settings):
     response = client.get("/practice-areas/")
     assert response.status_code == 404
     assert "not on the record" in response.content.decode()
+
+
+def test_no_template_comment_leaks_into_html(client, settings):
+    settings.STYLEGUIDE_PUBLIC = True
+    for url in ["/", "/styleguide/"]:
+        body = client.get(url).content.decode()
+        assert "{#" not in body and "{%" not in body, url

@@ -37,8 +37,8 @@
     </div>
   </div>
 
-  {# Mobile menu: teleported to <body> because the header's backdrop-filter
-     would otherwise become the containing block of this fixed panel. #}
+  {% comment %}Mobile menu: teleported to <body> because the header's backdrop-filter
+  would otherwise become the containing block of this fixed panel.{% endcomment %}
   <template x-teleport="body">
     <div
       id="mobile-menu"
