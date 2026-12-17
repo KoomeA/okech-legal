@@ -115,3 +115,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .vercel
+
+# Built by `manage.py tailwind build`
+static/css/site.css
+.django_tailwind_cli/

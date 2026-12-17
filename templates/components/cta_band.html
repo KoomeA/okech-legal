@@ -1,0 +1,19 @@
+{% comment %}
+Closing call to action.
+  {% include "components/cta_band.html" with title="Discuss your matter" text="..." %}
+{% endcomment %}
+{% load ui %}
+<section class="on-dark relative isolate overflow-hidden bg-secondary">
+  <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[radial-gradient(40rem_20rem_at_10%_120%,color-mix(in_oklch,var(--color-accent)_25%,transparent),transparent_70%)]"></div>
+  <div class="container flex flex-col gap-8 py-16 sm:py-20 lg:flex-row lg:items-center lg:justify-between">
+    <div class="max-w-2xl" data-reveal>
+      <p class="eyebrow">Speak with an advocate</p>
+      <h2 class="display-2 mt-4">{{ title|default:"Let’s discuss your matter" }}</h2>
+      <p class="lead mt-4">{{ text|default:"Confidential consultations and clear, practical advice. Tell us what you need and our team will be in touch." }}</p>
+    </div>
+    <div class="flex flex-col gap-3 sm:flex-row" data-reveal style="--reveal-delay: 150">
+      <a href="/contact/" class="btn btn-gold btn-lg">Book a consultation {% icon "arrow-right" "icon-arrow" %}</a>
+      <a href="{{ site.primary_phone|tel_href }}" class="btn btn-outline-light btn-lg">{% icon "phone" %}Call us</a>
+    </div>
+  </div>
+</section>

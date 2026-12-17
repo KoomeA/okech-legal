@@ -1,0 +1,25 @@
+{% comment %}
+Insight teaser card. Expects: href, category, title, excerpt, date (date object or string), reading_time, image_url (optional).
+{% endcomment %}
+{% load ui %}
+<article class="card card-interactive group flex flex-col p-0" data-reveal>
+  {% if image_url %}
+    <div class="aspect-[16/10] overflow-hidden bg-muted">
+      <img src="{{ image_url }}" alt="" loading="lazy" class="size-full object-cover transition-transform duration-700 ease-out-quint group-hover:scale-105">
+    </div>
+  {% endif %}
+  <div class="flex flex-1 flex-col p-7">
+    <div class="flex items-center gap-3 font-sans text-xs text-muted-foreground">
+      {% if category %}<span class="tag tag-merlot">{{ category }}</span>{% endif %}
+      {% if date %}<time>{{ date }}</time>{% endif %}
+    </div>
+    <h3 class="heading-3 mt-4 text-xl">
+      <a href="{{ href }}" class="after:absolute after:inset-0">{{ title }}</a>
+    </h3>
+    {% if excerpt %}<p class="mt-3 line-clamp-3 font-body leading-relaxed text-muted-foreground">{{ excerpt }}</p>{% endif %}
+    <div class="mt-auto flex items-center justify-between pt-6 font-sans text-xs text-muted-foreground">
+      {% if reading_time %}<span>{{ reading_time }} min read</span>{% endif %}
+      <span class="btn-link">Read {% icon "arrow-right" "icon-arrow" %}</span>
+    </div>
+  </div>
+</article>

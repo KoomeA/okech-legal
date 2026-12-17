@@ -1,0 +1,385 @@
+/*
+ * Okech K & Co Advocates: public site stylesheet (Tailwind CSS v4).
+ *
+ * Built by `python manage.py tailwind build` into static/css/site.css.
+ * Colour tokens are the exact values of the original site (legacy/client/src/index.css).
+ */
+@import "tailwindcss" source(none);
+@plugin "@tailwindcss/typography";
+
+@source "../../templates";
+@source "../../core/templates";
+@source "../../firm/templates";
+@source "../../insights/templates";
+@source "../../leads/templates";
+@source "../../static/js";
+@source "../../core/styleguide.py"; /* styleguide swatch classes */
+
+/* ---------------------------------------------------------------- fonts */
+/* Self-hosted variable fonts (SIL Open Font License, see static/fonts/OFL.txt). */
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../fonts/playfair-display-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../fonts/playfair-display-latin-wght-italic.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Lora";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/lora-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Lora";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/lora-latin-wght-italic.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+/* ---------------------------------------------------------------- tokens */
+@theme {
+  /* Brand palette (unchanged from the original site) */
+  --color-midnight: oklch(0.18 0.04 260); /* #0F172A */
+  --color-merlot: oklch(0.25 0.12 25); /* #4A0404 */
+  --color-gold: oklch(0.75 0.12 85); /* #C5A059 */
+  --color-paper: oklch(0.98 0.01 85); /* #F9F7F2 */
+
+  /* Semantic roles, same names as the original Tailwind theme */
+  --color-primary: oklch(0.18 0.04 260);
+  --color-primary-foreground: oklch(0.98 0.01 85);
+  --color-secondary: oklch(0.25 0.12 25);
+  --color-secondary-foreground: oklch(0.98 0.01 85);
+  --color-accent: oklch(0.75 0.12 85);
+  --color-accent-foreground: oklch(0.18 0.04 260);
+  --color-background: oklch(0.98 0.01 85);
+  --color-foreground: oklch(0.18 0.04 260);
+  --color-card: oklch(1 0 0);
+  --color-card-foreground: oklch(0.18 0.04 260);
+  --color-muted: oklch(0.94 0.01 85);
+  --color-muted-foreground: oklch(0.45 0.04 260);
+  --color-border: oklch(0.85 0.02 85);
+  --color-input: oklch(0.85 0.02 85);
+  --color-ring: oklch(0.18 0.04 260);
+  --color-destructive: oklch(0.577 0.245 27.325);
+
+  /* Additions for accessibility and depth */
+  --color-accent-ink: oklch(0.52 0.1 78); /* gold for small text on light (5.3:1 on paper) */
+  --color-merlot-bright: oklch(0.38 0.14 21); /* hover state for merlot buttons */
+  --color-midnight-soft: oklch(0.24 0.04 260); /* raised surfaces on midnight */
+  --color-on-dark-muted: oklch(0.8 0.01 85); /* body text on midnight (10:1) */
+
+  --font-serif: "Playfair Display", ui-serif, Georgia, "Times New Roman", serif;
+  --font-body: "Lora", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --radius: 0rem; /* sharp editorial corners */
+  --tracking-eyebrow: 0.22em;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.8s var(--ease-out-quint) both;
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- base */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem; /* keep anchors clear of the sticky header */
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif tracking-tight text-balance text-primary;
+  }
+
+  p {
+    @apply text-pretty;
+  }
+
+  ::selection {
+    @apply bg-secondary text-secondary-foreground;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 3px;
+  }
+
+  [x-cloak] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- components */
+@layer components {
+  .container {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+  }
+
+  /* Eyebrow: small uppercase label above headings */
+  .eyebrow {
+    @apply inline-flex items-center gap-3 font-sans text-xs font-semibold uppercase text-accent-ink;
+    letter-spacing: var(--tracking-eyebrow);
+  }
+  .eyebrow::before {
+    content: "";
+    @apply h-px w-8 bg-current;
+  }
+  .eyebrow-center::after {
+    content: "";
+    @apply h-px w-8 bg-current;
+  }
+  .on-dark .eyebrow {
+    @apply text-accent;
+  }
+
+  /* Display type */
+  .display-1 {
+    @apply font-serif text-5xl leading-[1.05] font-semibold sm:text-6xl lg:text-7xl;
+  }
+  .display-2 {
+    @apply font-serif text-4xl leading-tight font-semibold sm:text-5xl;
+  }
+  .heading-3 {
+    @apply font-serif text-2xl leading-snug font-semibold;
+  }
+  .lead {
+    @apply font-body text-lg leading-relaxed text-muted-foreground sm:text-xl;
+  }
+  .on-dark {
+    @apply text-on-dark-muted;
+  }
+  .on-dark :is(h1, h2, h3, h4) {
+    @apply text-primary-foreground;
+  }
+  .on-dark .lead {
+    @apply text-on-dark-muted;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 px-6 font-sans text-sm font-semibold tracking-wide whitespace-nowrap transition-[background-color,color,border-color,box-shadow,transform] duration-300 ease-out-quint select-none disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn svg {
+    @apply size-4 shrink-0 transition-transform duration-300 ease-out-quint;
+  }
+  .btn:hover svg.icon-arrow {
+    @apply translate-x-1;
+  }
+  .btn-sm {
+    @apply min-h-10 px-4 text-xs;
+  }
+  .btn-lg {
+    @apply min-h-14 px-8 text-base;
+  }
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-midnight-soft;
+  }
+  .btn-secondary {
+    @apply bg-secondary text-secondary-foreground shadow-[0_10px_30px_-12px] shadow-secondary/60 hover:bg-merlot-bright;
+  }
+  .btn-outline {
+    @apply border border-primary text-primary hover:bg-primary hover:text-primary-foreground;
+  }
+  .btn-gold {
+    @apply bg-accent text-accent-foreground hover:bg-primary-foreground;
+  }
+  .btn-outline-light {
+    @apply border border-primary-foreground/40 text-primary-foreground hover:border-accent hover:text-accent;
+  }
+  .btn-link {
+    @apply inline-flex items-center gap-2 font-sans text-sm font-semibold text-secondary underline-offset-4 hover:underline;
+  }
+  .btn-link svg {
+    @apply size-4 transition-transform duration-300 ease-out-quint;
+  }
+  .btn-link:hover svg {
+    @apply translate-x-1;
+  }
+
+  /* Cards */
+  .card {
+    @apply relative border border-border bg-card p-8 transition-[box-shadow,transform,border-color] duration-500 ease-out-quint;
+  }
+  .card-interactive {
+    @apply hover:-translate-y-1 hover:border-accent/60 hover:shadow-[0_24px_48px_-24px] hover:shadow-primary/25;
+  }
+  /* Gold rule that draws in along the top edge on hover */
+  .card-interactive::before {
+    content: "";
+    @apply absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-500 ease-out-quint;
+  }
+  .card-interactive:hover::before,
+  .card-interactive:focus-within::before {
+    @apply scale-x-100;
+  }
+
+  /* Icon tile used in feature lists */
+  .icon-tile {
+    @apply flex size-12 shrink-0 items-center justify-center border border-accent/40 bg-accent/10 text-secondary;
+  }
+  .icon-tile svg {
+    @apply size-5;
+  }
+
+  /* Corner brackets framing images (from the original "Who we are" section) */
+  .frame-corners {
+    @apply relative;
+  }
+  .frame-corners::before,
+  .frame-corners::after {
+    content: "";
+    @apply pointer-events-none absolute size-20 border-accent sm:size-24;
+  }
+  .frame-corners::before {
+    @apply -top-3 -left-3 border-t-2 border-l-2 sm:-top-4 sm:-left-4;
+  }
+  .frame-corners::after {
+    @apply -right-3 -bottom-3 border-r-2 border-b-2 sm:-right-4 sm:-bottom-4;
+  }
+
+  /* Rules */
+  .rule-gold {
+    @apply h-px w-16 bg-accent;
+  }
+
+  /* Header navigation link with an animated underline */
+  .nav-link {
+    @apply relative py-2 font-sans text-sm font-medium text-muted-foreground transition-colors hover:text-primary;
+  }
+  .nav-link::after {
+    content: "";
+    @apply absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-300 ease-out-quint;
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current="page"]::after {
+    @apply scale-x-100;
+  }
+  .nav-link[aria-current="page"] {
+    @apply text-primary;
+  }
+
+  /* Form controls */
+  .field-label {
+    @apply mb-2 block font-sans text-sm font-medium text-primary;
+  }
+  .field-input {
+    @apply block w-full border border-input bg-card px-4 py-3 font-sans text-base text-foreground transition-colors placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary aria-invalid:border-destructive;
+  }
+  .field-help {
+    @apply mt-2 font-sans text-sm text-muted-foreground;
+  }
+  .field-error {
+    @apply mt-2 font-sans text-sm text-destructive;
+  }
+
+  /* Badges / tags */
+  .tag {
+    @apply inline-flex items-center border border-border bg-muted px-2.5 py-1 font-sans text-xs font-medium tracking-wide text-primary;
+  }
+  .tag-merlot {
+    @apply border-secondary/20 bg-secondary/5 text-secondary;
+  }
+
+  /* Long-form reading (Insights): Lora body, Playfair headings */
+  .prose-insight {
+    @apply prose prose-lg max-w-[68ch] font-body;
+    --tw-prose-body: var(--color-foreground);
+    --tw-prose-headings: var(--color-primary);
+    --tw-prose-links: var(--color-secondary);
+    --tw-prose-bold: var(--color-primary);
+    --tw-prose-quotes: var(--color-primary);
+    --tw-prose-quote-borders: var(--color-accent);
+    --tw-prose-bullets: var(--color-accent-ink);
+    --tw-prose-counters: var(--color-accent-ink);
+    --tw-prose-hr: var(--color-border);
+    --tw-prose-captions: var(--color-muted-foreground);
+  }
+  .prose-insight :is(h2, h3, h4) {
+    @apply font-serif;
+  }
+  .prose-insight blockquote {
+    @apply font-serif text-2xl leading-snug font-normal not-italic;
+  }
+  .prose-insight a {
+    @apply decoration-accent decoration-2 underline-offset-4;
+  }
+}
+
+/* ---------------------------------------------------------------- motion */
+/* Elements with [data-reveal] fade up as they scroll into view (static/js/site.js).
+   Without JavaScript, or with reduced motion, they are simply visible. */
+@layer utilities {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(1.25rem);
+    transition:
+      opacity 0.8s var(--ease-out-quint),
+      transform 0.8s var(--ease-out-quint);
+    transition-delay: calc(var(--reveal-delay, 0) * 1ms);
+  }
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Design system | {{ site.firm_name }}{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with eyebrow="Internal" title="Design system" lead="Colours, type and components for the new Okech K & Co website. Every public page is built from these pieces." crumb="Design system" %}
+
+<div class="container space-y-28 py-24">
+
+  {# ---------------------------------------------------------- colour #}
+  <section aria-labelledby="sg-colour">
+    {% include "components/section_heading.html" with eyebrow="Foundations" title="Colour" lead="The original palette, unchanged. Gold ink is a darker gold for small text on light backgrounds, so it meets WCAG AA contrast." %}
+    <ul class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      {% for swatch in swatches %}
+        <li class="border border-border bg-card">
+          <div class="h-24 {{ swatch.css }}"></div>
+          <div class="p-4 font-sans text-xs">
+            <p class="font-semibold text-primary">{{ swatch.name }}</p>
+            <p class="mt-1 text-muted-foreground">{{ swatch.value }}</p>
+            <p class="mt-1 text-muted-foreground">{{ swatch.role }}</p>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {# ---------------------------------------------------------- type #}
+  <section aria-labelledby="sg-type">
+    {% include "components/section_heading.html" with eyebrow="Foundations" title="Typography" lead="Playfair Display for headings, Lora for long-form reading, Inter for interface text. All self-hosted." %}
+    <div class="mt-12 grid gap-10 lg:grid-cols-2">
+      <div class="space-y-6 border-l-2 border-accent pl-8">
+        <p class="display-1">Redefining legal <em class="text-secondary">partnership</em></p>
+        <p class="display-2">Strategic solutions, not just opinions</p>
+        <p class="heading-3">Responsive communication</p>
+        <p class="font-sans text-xs text-muted-foreground">display-1 · display-2 · heading-3 (Playfair Display)</p>
+      </div>
+      <div class="space-y-6">
+        <p class="lead">Lead: we bridge the gap between rigid legal theory and dynamic business needs by providing accessible, high-quality and strategic legal representation.</p>
+        <p class="font-body text-base leading-relaxed">Body (Lora): in a legal landscape often characterised by opacity and delay, our firm distinguishes itself through a commitment to speed, discretion and value-addition.</p>
+        <p class="font-sans text-sm text-muted-foreground">Interface (Inter): labels, navigation, buttons, metadata.</p>
+        <p class="eyebrow">Eyebrow label</p>
+      </div>
+    </div>
+  </section>
+
+  {# ---------------------------------------------------------- buttons #}
+  <section aria-labelledby="sg-buttons">
+    {% include "components/section_heading.html" with eyebrow="Components" title="Buttons and links" %}
+    <div class="mt-12 flex flex-wrap items-center gap-4">
+      <a href="#" class="btn btn-secondary">Book a consultation {% icon "arrow-right" "icon-arrow" %}</a>
+      <a href="#" class="btn btn-primary">Our expertise</a>
+      <a href="#" class="btn btn-outline">Meet the team</a>
+      <a href="#" class="btn btn-outline btn-sm">{% icon "download" %}Download profile</a>
+      <a href="#" class="btn-link">Read the insight {% icon "arrow-right" %}</a>
+    </div>
+    <div class="on-dark mt-6 flex flex-wrap items-center gap-4 bg-primary p-8">
+      <a href="#" class="btn btn-gold btn-lg">Book a consultation {% icon "arrow-right" "icon-arrow" %}</a>
+      <a href="#" class="btn btn-outline-light btn-lg">{% icon "phone" %}Call us</a>
+    </div>
+  </section>
+
+  {# ---------------------------------------------------------- features #}
+  <section aria-labelledby="sg-features" class="grid gap-16 lg:grid-cols-2 lg:items-center">
+    <div class="frame-corners" data-reveal>
+      <div class="aspect-[4/3] bg-[linear-gradient(135deg,var(--color-primary),var(--color-secondary))]"></div>
+    </div>
+    <div>
+      {% include "components/section_heading.html" with eyebrow="Who we are" title="Strategic business solutions" %}
+      <div class="mt-10 space-y-8">
+        {% include "components/feature.html" with icon_name="users" title="Responsive communication" text="Real-time updates and a fast-approach policy to remove bureaucratic barriers." %}
+        {% include "components/feature.html" with icon_name="shield" title="Absolute confidentiality" text="Strict information security protocols to safeguard sensitive commercial and personal data." %}
+        {% include "components/feature.html" with icon_name="book-open" title="Knowledge partnership" text="Bespoke legal training and workshops to keep your business ahead of the legal curve." %}
+      </div>
+    </div>
+  </section>
+
+  {# ---------------------------------------------------------- cards #}
+  <section aria-labelledby="sg-cards">
+    {% include "components/section_heading.html" with eyebrow="Components" title="Cards" lead="Practice-area and insight cards. Hover to see the gold rule and lift." %}
+    <div class="mt-12 grid gap-6 md:grid-cols-3">
+      {% for area in sample_areas %}
+        <a href="#" class="card card-interactive group block" data-reveal style="--reveal-delay: {% widthratio forloop.counter0 1 100 %}">
+          <div class="icon-tile">{% icon area.icon %}</div>
+          <h3 class="heading-3 mt-6 text-xl">{{ area.title }}</h3>
+          <p class="mt-3 font-body leading-relaxed text-muted-foreground">{{ area.text }}</p>
+          <span class="btn-link mt-6">Explore {% icon "arrow-right" %}</span>
+        </a>
+      {% endfor %}
+    </div>
+    <div class="mt-6 grid gap-6 md:grid-cols-3">
+      {% for insight in sample_insights %}
+        {% include "components/insight_card.html" with href="#" category=insight.category title=insight.title excerpt=insight.excerpt date=insight.date reading_time=insight.minutes %}
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ---------------------------------------------------------- forms #}
+  <section aria-labelledby="sg-forms" class="grid gap-12 lg:grid-cols-2">
+    {% include "components/section_heading.html" with eyebrow="Components" title="Form fields" lead="Large touch targets, visible focus and clear error text." %}
+    <form class="space-y-6 border border-border bg-card p-8" onsubmit="return false">
+      <div>
+        <label for="sg-name" class="field-label">Full name</label>
+        <input id="sg-name" class="field-input" placeholder="Jane Wanjiru" autocomplete="name">
+      </div>
+      <div>
+        <label for="sg-email" class="field-label">Email</label>
+        <input id="sg-email" type="email" class="field-input" aria-invalid="true" aria-describedby="sg-email-error" value="jane@">
+        <p id="sg-email-error" class="field-error">Enter a valid email address.</p>
+      </div>
+      <div>
+        <label for="sg-msg" class="field-label">How can we help?</label>
+        <textarea id="sg-msg" rows="4" class="field-input"></textarea>
+        <p class="field-help">Please do not include confidential details until we confirm there is no conflict of interest.</p>
+      </div>
+      <button type="submit" class="btn btn-secondary w-full sm:w-auto">Send enquiry {% icon "arrow-right" "icon-arrow" %}</button>
+    </form>
+  </section>
+
+  {# ---------------------------------------------------------- prose #}
+  <section aria-labelledby="sg-prose">
+    {% include "components/section_heading.html" with eyebrow="Insights" title="Long-form article style" %}
+    <div class="prose-insight mt-12">
+      <p>The Finance Act introduces changes that affect how businesses in Kenya account for digital services. This sample shows the article style used on Insights pages.</p>
+      <h2>What has changed</h2>
+      <p>Headings use Playfair Display while the body text is set in Lora for comfortable long reading. <a href="#">Links are merlot</a> with a gold underline.</p>
+      <blockquote><p>We provide strategic business solutions that mitigate risk and facilitate growth.</p></blockquote>
+      <ul>
+        <li>Clear, scannable lists with gold markers</li>
+        <li>Comfortable measure of about 68 characters</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+{% include "components/cta_band.html" %}
+{% endblock %}

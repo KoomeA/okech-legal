@@ -1,0 +1,14 @@
+{% comment %}
+Section heading: eyebrow + title + optional lead.
+  {% include "components/section_heading.html" with eyebrow="Our ethos" title="Built on integrity" lead="..." center=True %}
+Use level="h1" for page titles (defaults to h2).
+{% endcomment %}
+<div class="{% if center %}mx-auto max-w-3xl text-center{% else %}max-w-3xl{% endif %}" data-reveal>
+  {% if eyebrow %}<p class="eyebrow{% if center %} eyebrow-center{% endif %}">{{ eyebrow }}</p>{% endif %}
+  {% if level == "h1" %}
+    <h1 class="display-1 mt-5">{{ title }}</h1>
+  {% else %}
+    <h2 class="display-2 mt-5">{{ title }}</h2>
+  {% endif %}
+  {% if lead %}<p class="lead mt-6">{{ lead }}</p>{% endif %}
+</div>

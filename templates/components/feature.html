@@ -1,0 +1,12 @@
+{% comment %}
+Icon + title + text row.
+  {% include "components/feature.html" with icon_name="shield" title="Absolute confidentiality" text="..." %}
+{% endcomment %}
+{% load ui %}
+<div class="flex gap-5" data-reveal>
+  <div class="icon-tile">{% icon icon_name %}</div>
+  <div>
+    <h3 class="font-serif text-lg font-semibold">{{ title }}</h3>
+    <p class="mt-2 font-body leading-relaxed text-muted-foreground">{{ text }}</p>
+  </div>
+</div>

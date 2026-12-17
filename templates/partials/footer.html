@@ -1,0 +1,60 @@
+{% load ui %}
+<footer class="on-dark relative overflow-hidden bg-primary font-sans text-sm">
+  <div aria-hidden="true" class="pointer-events-none absolute -top-40 -right-40 size-[28rem] rounded-full bg-secondary/30 blur-3xl"></div>
+  <div class="container relative pt-20 pb-10">
+    <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        {% include "partials/logo.html" with dark=True %}
+        <p class="mt-6 max-w-sm leading-relaxed">
+          A progressive, full-service law firm in Nairobi. We bridge the gap between rigid legal theory and dynamic business needs.
+        </p>
+        <p class="mt-6 text-xs font-semibold tracking-[0.22em] text-accent uppercase">{{ site.tagline }}</p>
+        {% if site.linkedin_url or site.x_url %}
+          <ul class="mt-6 flex gap-3">
+            {% if site.linkedin_url %}<li><a href="{{ site.linkedin_url }}" class="flex size-10 items-center justify-center border border-primary-foreground/20 text-primary-foreground transition-colors hover:border-accent hover:text-accent" rel="noopener" target="_blank">{% icon "linkedin" "size-4" "LinkedIn" %}</a></li>{% endif %}
+            {% if site.x_url %}<li><a href="{{ site.x_url }}" class="flex size-10 items-center justify-center border border-primary-foreground/20 text-primary-foreground transition-colors hover:border-accent hover:text-accent" rel="noopener" target="_blank">{% icon "x-social" "size-4" "X" %}</a></li>{% endif %}
+          </ul>
+        {% endif %}
+      </div>
+
+      <div class="lg:col-span-3">
+        <h2 class="font-serif text-lg text-primary-foreground">Visit us</h2>
+        <address class="mt-5 flex gap-3 leading-relaxed not-italic">
+          {% icon "map-pin" "mt-0.5 size-4 shrink-0 text-accent" %}
+          <span>{{ site.address|linebreaksbr }}</span>
+        </address>
+        {% if site.office_hours %}
+          <p class="mt-4 flex gap-3 leading-relaxed">
+            {% icon "clock" "mt-0.5 size-4 shrink-0 text-accent" %}
+            <span>{{ site.office_hours|linebreaksbr }}</span>
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="lg:col-span-3">
+        <h2 class="font-serif text-lg text-primary-foreground">Talk to us</h2>
+        <ul class="mt-5 space-y-3">
+          <li><a href="{{ site.primary_phone|tel_href }}" class="flex items-center gap-3 transition-colors hover:text-accent">{% icon "phone" "size-4 text-accent" %}{{ site.primary_phone }}</a></li>
+          {% if site.secondary_phone %}<li><a href="{{ site.secondary_phone|tel_href }}" class="flex items-center gap-3 transition-colors hover:text-accent">{% icon "phone" "size-4 text-accent" %}{{ site.secondary_phone }}</a></li>{% endif %}
+          <li><a href="mailto:{{ site.primary_email }}" class="flex items-center gap-3 break-all transition-colors hover:text-accent">{% icon "mail" "size-4 shrink-0 text-accent" %}{{ site.primary_email }}</a></li>
+          {% if site.secondary_email %}<li><a href="mailto:{{ site.secondary_email }}" class="flex items-center gap-3 break-all transition-colors hover:text-accent">{% icon "mail" "size-4 shrink-0 text-accent" %}{{ site.secondary_email }}</a></li>{% endif %}
+          {% if site.whatsapp_number %}<li><a href="{{ site.whatsapp_url }}" class="flex items-center gap-3 transition-colors hover:text-accent" rel="noopener" target="_blank">{% icon "whatsapp" "size-4 text-accent" %}WhatsApp</a></li>{% endif %}
+        </ul>
+      </div>
+
+      <nav aria-label="Footer" class="lg:col-span-2">
+        <h2 class="font-serif text-lg text-primary-foreground">Explore</h2>
+        <ul class="mt-5 space-y-3">
+          {% for item in nav_items %}
+            <li><a href="{{ item.href }}" class="transition-colors hover:text-accent">{{ item.label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    </div>
+
+    <div class="mt-16 flex flex-col gap-4 border-t border-primary-foreground/10 pt-8 text-xs sm:flex-row sm:items-center sm:justify-between">
+      <p>&copy; {% now "Y" %} {{ site.firm_name }}. All rights reserved.</p>
+      <p>Advocates of the High Court of Kenya</p>
+    </div>
+  </div>
+</footer>

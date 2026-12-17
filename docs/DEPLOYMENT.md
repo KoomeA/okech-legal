@@ -40,7 +40,8 @@ Use the existing account. Sending domain `mg.okechk.co.ke` (verify DNS records),
 ## 4. Vercel (hosting)
 
 Already created: project `okech-legal`, framework Django, region `fra1` (Frankfurt), linked
-to `KoomeA/okech-legal`, with `DJANGO_SECRET_KEY` and `NOTIFY_EMAILS` set. Still to add
+to `KoomeA/okech-legal`, with `DJANGO_SECRET_KEY`, `NOTIFY_EMAILS` and `DJANGO_STYLEGUIDE_PUBLIC=true` set (the last one
+shows `/styleguide/` on the login-protected deployments; **remove it at cutover**). Still to add
 (Production and Preview):
 
 | Name | Value |

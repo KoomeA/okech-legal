@@ -283,7 +283,8 @@ All recommendations above are accepted. Canonical domain **okechk.co.ke**. Offic
 | Phase | Status |
 |---|---|
 | 1. Foundation | **Done in code**: Django 5.2 + Unfold, env settings, Supabase/R2/Mailgun wiring, Supabase API lockdown, health check, CI, migrate workflow, holding page. Cloud accounts still to be connected (see `docs/DEPLOYMENT.md`). |
-| 2–6 | Not started |
+| 2. Design system | **Done in code**: Tailwind v4 (standalone CLI) with the exact brand tokens, self-hosted Playfair Display / Lora / Inter, base layout with sticky header, accessible mobile menu, footer, WhatsApp button, branded 404/500, component partials (section heading, page hero, feature, practice/insight cards, CTA band, form fields, article prose), scroll-reveal motion with reduced-motion support. Gallery at `/styleguide/`. |
+| 3–6 | Not started |
 
 ## 11. Next step (original)
 

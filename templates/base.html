@@ -1,0 +1,42 @@
+{% load static tailwind_cli %}<!doctype html>
+<html lang="en-GB" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.replace("no-js", "js")</script>
+  <title>{% block title %}{{ site.firm_name }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ site.firm_name }} is a progressive, full-service law firm in Nairobi, Kenya, providing strategic legal advisory and representation.{% endblock %}">
+  {% block meta_robots %}{% endblock %}
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta name="theme-color" content="#0F172A">
+
+  <meta property="og:site_name" content="{{ site.firm_name }}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ site.firm_name }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ site.tagline }}{% endblock %}">
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  {% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/logo-full.webp' %}">{% endblock %}
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="{% static 'favicon.ico' %}" sizes="any">
+  <link rel="preload" href="{% static 'fonts/playfair-display-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/inter-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  {% tailwind_css %}
+  <script defer src="{% static 'js/site.js' %}"></script>
+  <script defer src="{% static 'vendor/alpine-focus-3.17.6.min.js' %}"></script>
+  <script defer src="{% static 'vendor/alpine-3.17.6.min.js' %}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a href="#main" class="sr-only z-[60] bg-primary px-4 py-3 font-sans text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
+
+  {% block header %}{% include "partials/header.html" %}{% endblock %}
+
+  <main id="main" tabindex="-1" class="outline-none">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block footer %}{% include "partials/footer.html" %}{% endblock %}
+  {% block floating %}{% include "partials/whatsapp_button.html" %}{% endblock %}
+</body>
+</html>

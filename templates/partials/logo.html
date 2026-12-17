@@ -1,0 +1,10 @@
+{% load static %}{# Monogram + wordmark. Pass dark=True on midnight backgrounds. #}
+<a href="/" class="group flex items-center gap-3" aria-label="{{ site.firm_name }}, home">
+  <span class="flex h-11 shrink-0 items-center {% if dark %}bg-paper px-1.5 py-1{% endif %}">
+    <img src="{% static 'img/mark.webp' %}" alt="" width="58" height="44" class="h-full w-auto">
+  </span>
+  <span class="leading-none">
+    <span class="block font-serif text-lg font-bold tracking-tight {% if dark %}text-primary-foreground{% else %}text-primary{% endif %}">OKECH K &amp; CO</span>
+    <span class="mt-1 block font-sans text-[0.65rem] font-semibold tracking-[0.32em] uppercase {% if dark %}text-accent{% else %}text-accent-ink{% endif %}">Advocates</span>
+  </span>
+</a>

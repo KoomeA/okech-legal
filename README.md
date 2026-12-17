@@ -15,8 +15,10 @@ core/        site-wide pieces: SiteSettings, health check, Supabase lockdown
 firm/        practice areas, sectors, team            (models: Phase 3)
 insights/    articles, alerts, publications           (models: Phase 3)
 leads/       enquiries, profile downloads, subscribers (models: Phase 3)
-templates/   project templates
-static/      source static files (collected to staticfiles/ at build)
+templates/   base layout, partials (header, footer), components, icons
+assets/css/  Tailwind v4 source (site.css): brand tokens, fonts, components
+static/      fonts, images, vendored Alpine.js, site.js; Tailwind writes css/site.css here
+scripts/     build_assets.py (Tailwind build + collectstatic; Vercel build command)
 tests/       pytest suite
 ```
 
@@ -29,10 +31,14 @@ cp .env.example .env.local      # then set DJANGO_SECRET_KEY to any random strin
 uv sync
 uv run python manage.py migrate
 uv run python manage.py createsuperuser
-uv run python manage.py runserver
+uv run python manage.py tailwind runserver   # Django + Tailwind watcher together
 ```
 
+The first Tailwind command downloads the standalone Tailwind CLI (no Node needed) into
+`~/.cache/tailwindcss`. `static/css/site.css` is a build output and is not committed.
+
 - Site: http://localhost:8000 · Dashboard: http://localhost:8000/admin/ · Health: http://localhost:8000/healthz/
+- Design system (all components): http://localhost:8000/styleguide/ (DEBUG, staff, or `DJANGO_STYLEGUIDE_PUBLIC=true`)
 - Without `DATABASE_URL` the app uses SQLite; without R2 keys uploads go to `media/`;
   without a Mailgun key emails print to the console.
 
@@ -49,7 +55,7 @@ CI (`.github/workflows/ci.yml`) runs all of these against Postgres 16 on every p
 ## Deploying
 
 - **Vercel** builds from `pyproject.toml`: entrypoint `config.wsgi:application`, build step
-  `collectstatic`. WhiteNoise serves the hashed static files.
+  `scripts/build_assets.py` (Tailwind build, then `collectstatic`). WhiteNoise serves the hashed static files.
 - **Migrations never run in the Vercel build.** They run from the *Migrate database*
   GitHub Action (manually, or automatically when migrations change on `master`).
 - After every migrate, `core/supabase.py` revokes Supabase's `anon`/`authenticated`

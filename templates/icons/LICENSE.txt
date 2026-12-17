@@ -1,0 +1,1 @@
+Icons: Lucide (ISC License, https://lucide.dev) and Simple Icons (CC0, https://simpleicons.org). LinkedIn glyph from Bootstrap Icons (MIT).

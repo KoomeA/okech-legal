@@ -1,45 +1,30 @@
-{% load static %}<!doctype html>
-<html lang="en-GB">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ site.firm_name }}</title>
-  <meta name="description" content="{{ site.firm_name }}: a progressive, full-service law firm in Nairobi, Kenya.">
-  <link rel="icon" href="{% static 'favicon.ico' %}">
-  <style>
-    /* Temporary holding page. Brand tokens match the current site exactly. */
-    :root {
-      --primary: oklch(0.18 0.04 260);
-      --secondary: oklch(0.25 0.12 25);
-      --accent: oklch(0.75 0.12 85);
-      --background: oklch(0.98 0.01 85);
-      --muted-foreground: oklch(0.45 0.04 260);
-      --border: oklch(0.85 0.02 85);
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem;
-           background: var(--background); color: var(--primary); font-family: Georgia, "Times New Roman", serif; }
-    main { max-width: 40rem; text-align: center; }
-    img { display: block; height: 4.5rem; width: auto; margin: 0 auto; }
-    .eyebrow { display: inline-block; margin: 2rem 0 1rem; padding: .35rem 1rem; border: 1px solid var(--accent);
-               font: 600 .75rem/1 system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
-    h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.15; margin: 0 0 1.25rem; }
-    h1 em { color: var(--secondary); }
-    p { color: var(--muted-foreground); font-family: system-ui, sans-serif; line-height: 1.7; }
-    address { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-style: normal;
-              font-family: system-ui, sans-serif; font-size: .9rem; color: var(--muted-foreground); white-space: pre-line; }
-    a { color: var(--secondary); }
-  </style>
-</head>
-<body>
-  <main>
-    <img src="{% static 'img/logo.webp' %}" alt="{{ site.firm_name }} logo">
-    <div class="eyebrow">{{ site.tagline }}</div>
-    <h1>Our new website is <em>on its way</em></h1>
-    <p>We are building a new home for {{ site.firm_name }}. In the meantime, our team is available on the details below.</p>
-    <address>{{ site.address }}
-<a href="tel:{{ site.primary_phone|cut:' ' }}">{{ site.primary_phone }}</a>{% if site.secondary_phone %} · <a href="tel:{{ site.secondary_phone|cut:' ' }}">{{ site.secondary_phone }}</a>{% endif %}
-<a href="mailto:{{ site.primary_email }}">{{ site.primary_email }}</a></address>
-  </main>
-</body>
-</html>
+{% extends "base.html" %}
+{% load static ui %}
+{# Temporary holding page until the redesigned public pages land. #}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block body_class %}bg-primary{% endblock %}
+{% block content %}
+<section class="on-dark relative isolate flex min-h-svh items-center overflow-hidden bg-primary">
+  <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[radial-gradient(50rem_35rem_at_90%_-10%,color-mix(in_oklch,var(--color-secondary)_80%,transparent),transparent_70%),radial-gradient(40rem_30rem_at_-10%_110%,color-mix(in_oklch,var(--color-accent)_14%,transparent),transparent_70%)]"></div>
+  <div class="container py-16">
+    <div class="mx-auto max-w-3xl text-center">
+      <div class="mx-auto inline-flex animate-fade-up bg-paper px-5 py-4">
+        <img src="{% static 'img/mark.webp' %}" alt="" width="104" height="80" class="h-20 w-auto">
+      </div>
+      <p class="mt-10 font-serif text-xl font-bold tracking-tight text-primary-foreground">{{ site.firm_name }}</p>
+      <p class="eyebrow eyebrow-center mt-4">{{ site.tagline }}</p>
+      <h1 class="display-1 mt-8 animate-fade-up [animation-delay:150ms]">Our new website is <em class="text-accent">on its way</em></h1>
+      <p class="lead mx-auto mt-6 max-w-xl">We are building a better home for our practice and insights. In the meantime, our team is available as usual.</p>
+      <div class="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="{{ site.primary_phone|tel_href }}" class="btn btn-gold btn-lg">{% icon "phone" %}{{ site.primary_phone }}</a>
+        <a href="mailto:{{ site.primary_email }}" class="btn btn-outline-light btn-lg">{% icon "mail" %}{{ site.primary_email }}</a>
+      </div>
+      <address class="mx-auto mt-14 max-w-md border-t border-primary-foreground/10 pt-8 font-sans text-sm leading-relaxed not-italic">
+        {{ site.address|linebreaksbr }}
+        {% if site.secondary_phone %}<br><a href="{{ site.secondary_phone|tel_href }}" class="hover:text-accent">{{ site.secondary_phone }}</a>{% endif %}
+      </address>
+    </div>
+  </div>
+</section>
+{% endblock %}

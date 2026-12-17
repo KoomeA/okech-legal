@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "solo",
     "storages",
     "anymail",
+    "django_tailwind_cli",
     # Project
     "core",
     "firm",
@@ -87,6 +88,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.site",
+                "core.context_processors.navigation",
             ],
         },
     },
@@ -133,6 +135,21 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+
+# ---------------------------------------------------------------------------
+# Tailwind CSS (standalone CLI, no Node). `manage.py tailwind build` compiles
+# assets/css/site.css into static/css/site.css before collectstatic. The
+# binary lives outside the project so it never ends up in the Vercel function.
+# ---------------------------------------------------------------------------
+TAILWIND_CLI_VERSION = "4.3.5"
+TAILWIND_CLI_SRC_CSS = "assets/css/site.css"
+TAILWIND_CLI_DIST_CSS = "css/site.css"
+TAILWIND_CLI_PATH = env("TAILWIND_CLI_PATH", default=str(Path.home() / ".cache" / "tailwindcss"))
+TAILWIND_CLI_AUTOMATIC_DOWNLOAD = True
+
+# Internal pages (component styleguide) are visible to staff, in DEBUG, or
+# when this flag is set (e.g. on protected preview deployments).
+STYLEGUIDE_PUBLIC = env.bool("DJANGO_STYLEGUIDE_PUBLIC", default=False)
 
 # ---------------------------------------------------------------------------
 # Media (Cloudflare R2 through its S3-compatible API)

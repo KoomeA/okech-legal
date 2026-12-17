@@ -1,0 +1,91 @@
+{% load ui %}
+<header
+  x-data="{ open: false, scrolled: false }"
+  x-init="scrolled = window.scrollY > 8"
+  @scroll.window.passive="scrolled = window.scrollY > 8"
+  @keydown.escape.window="open = false"
+  :class="scrolled ? 'shadow-[0_8px_30px_-18px] shadow-primary/40 bg-background/90' : 'bg-background'"
+  class="sticky top-0 z-50 border-b border-border backdrop-blur-md transition-[background-color,box-shadow] duration-300 supports-[backdrop-filter]:bg-background/80"
+>
+  <div class="container flex h-20 items-center justify-between gap-6">
+    {% include "partials/logo.html" %}
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-8">
+        {% for item in nav_items %}
+          <li><a href="{{ item.href }}" class="nav-link"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href="{{ site.primary_phone|tel_href }}" class="hidden items-center gap-2 font-sans text-sm font-medium text-primary xl:inline-flex">
+        {% icon "phone" "size-4 text-accent-ink" %}{{ site.primary_phone }}
+      </a>
+      <a href="/contact/" class="btn btn-secondary btn-sm hidden sm:inline-flex">Book a consultation</a>
+      <button
+        type="button"
+        class="-mr-2 inline-flex size-11 items-center justify-center text-primary lg:hidden"
+        @click="open = true"
+        :aria-expanded="open.toString()"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+      >
+        <span class="sr-only">Open menu</span>
+        {% icon "menu" "size-6" %}
+      </button>
+    </div>
+  </div>
+
+  {# Mobile menu: teleported to <body> because the header's backdrop-filter
+     would otherwise become the containing block of this fixed panel. #}
+  <template x-teleport="body">
+    <div
+      id="mobile-menu"
+      x-cloak
+      x-show="open"
+      x-trap.inert.noscroll="open"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      class="fixed inset-0 z-50 lg:hidden"
+    >
+      <div x-show="open" x-transition.opacity.duration.300ms class="absolute inset-0 bg-primary/60 backdrop-blur-sm" @click="open = false"></div>
+      <div
+        x-show="open"
+        x-transition:enter="transition duration-500 ease-out-quint"
+        x-transition:enter-start="translate-x-full"
+        x-transition:enter-end="translate-x-0"
+        x-transition:leave="transition duration-300 ease-in"
+        x-transition:leave-start="translate-x-0"
+        x-transition:leave-end="translate-x-full"
+        class="on-dark absolute inset-y-0 right-0 flex w-full max-w-sm flex-col bg-primary px-6 pt-5 pb-8"
+      >
+        <div class="flex h-10 items-center justify-between">
+          <span class="eyebrow">Menu</span>
+          <button type="button" class="-mr-2 inline-flex size-11 items-center justify-center text-primary-foreground" @click="open = false">
+            <span class="sr-only">Close menu</span>
+            {% icon "x" "size-6" %}
+          </button>
+        </div>
+        <nav aria-label="Mobile" class="mt-10">
+          <ul class="divide-y divide-primary-foreground/10 border-y border-primary-foreground/10">
+            {% for item in nav_items %}
+              <li>
+                <a href="{{ item.href }}" class="group flex items-center justify-between py-4 font-serif text-2xl {% if item.current %}text-accent{% else %}text-primary-foreground{% endif %}"{% if item.current %} aria-current="page"{% endif %}>
+                  {{ item.label }}
+                  {% icon "arrow-right" "size-5 text-accent transition-transform duration-300 group-hover:translate-x-1" %}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </nav>
+        <div class="mt-auto space-y-3 pt-10">
+          <a href="/contact/" class="btn btn-gold w-full">Book a consultation</a>
+          <a href="{{ site.primary_phone|tel_href }}" class="btn btn-outline-light w-full">{% icon "phone" %}{{ site.primary_phone }}</a>
+          <p class="pt-2 text-center font-sans text-sm">{{ site.primary_email }}</p>
+        </div>
+      </div>
+    </div>
+  </template>
+</header>
