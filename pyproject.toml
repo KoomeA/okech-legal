@@ -1,0 +1,49 @@
+[project]
+name = "okech-legal"
+version = "0.1.0"
+description = "Okech K & Co Advocates website and dashboard"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "django>=5.2,<5.3",
+    "django-unfold",
+    "django-environ",
+    "psycopg[binary]>=3.2",
+    "django-storages[s3]",
+    "whitenoise",
+    "django-anymail[mailgun]",
+    "django-solo",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-django",
+    "ruff",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py"]
+addopts = "-q"
+filterwarnings = [
+    "error::DeprecationWarning",
+    "ignore:No directory at:UserWarning",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["legacy", "*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "BLE"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.vercel]
+entrypoint = "config.wsgi:application"
+
+[tool.vercel.scripts]
+build = "python manage.py collectstatic --noinput"

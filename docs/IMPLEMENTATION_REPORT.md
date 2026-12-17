@@ -274,6 +274,17 @@ All public content is managed in the dashboard. Nothing remains hardcoded except
 
 ---
 
-## 10. Next step
+### Confirmed (17 Dec 2026)
+
+All recommendations above are accepted. Canonical domain **okechk.co.ke**. Office address: *Pamstech House, 5th Floor, Along Woodvale Groove, Westlands, P.O. Box 2196-00606, Sarit Centre, Nairobi* (editable in **Site settings**).
+
+## 10. Status
+
+| Phase | Status |
+|---|---|
+| 1. Foundation | **Done in code**: Django 5.2 + Unfold, env settings, Supabase/R2/Mailgun wiring, Supabase API lockdown, health check, CI, migrate workflow, holding page. Cloud accounts still to be connected (see `docs/DEPLOYMENT.md`). |
+| 2–6 | Not started |
+
+## 11. Next step (original)
 
 When the §9 decisions are confirmed, start Phase 1: scaffold the Django project and wire Supabase, R2 and Vercel, so a preview URL exists from day one and each later phase deploys to it.

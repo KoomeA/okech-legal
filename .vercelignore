@@ -1,0 +1,11 @@
+# Keep the serverless bundle lean: only the Django app ships.
+legacy/
+docs/
+tests/
+.github/
+.venv/
+media/
+media-private/
+db.sqlite3
+.env*
+!.env.example

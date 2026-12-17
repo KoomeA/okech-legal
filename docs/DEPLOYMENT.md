@@ -1,0 +1,64 @@
+# Deployment runbook (first-time setup)
+
+Order matters: database → storage → email → Vercel → migrate → domain.
+
+## 1. Supabase (database)
+
+1. Create a project (region closest to Vercel's function region, e.g. **eu-central-1 / Frankfurt**
+   or **eu-west-2 / London** for Nairobi). Save the database password in a password manager.
+2. **Connect → Connection string**, copy two URLs:
+   - **Transaction pooler** (port **6543**) → Vercel env `DATABASE_URL`
+   - **Session pooler** (port **5432**) or direct connection → GitHub secret `DATABASE_URL_DIRECT`
+3. Optional hardening: **Project Settings → Data API** → turn it off (Django never uses it).
+   Even if left on, every migrate revokes `anon`/`authenticated` access and enables RLS.
+
+## 2. Cloudflare R2 (media)
+
+1. Create two buckets: `okechk-media` (public) and `okechk-private` (private).
+2. On `okechk-media`: **Settings → Custom domains** → add `media.okechk.co.ke`.
+3. **R2 → Manage API tokens** → create a token with *Object Read & Write* on both buckets.
+   Note the Account ID, Access Key ID and Secret Access Key.
+
+## 3. Mailgun (email)
+
+Use the existing account. Sending domain `mg.okechk.co.ke` (verify DNS records), API key
+→ `MAILGUN_API_KEY`. If the domain is in the EU region also set
+`MAILGUN_API_URL=https://api.eu.mailgun.net/v3`.
+
+## 4. Vercel (hosting)
+
+1. **Add New → Project** → import `KoomeA/okech-legal`. Framework preset: Django (auto-detected
+   from `pyproject.toml`). No build settings need changing.
+2. Environment variables (Production and Preview):
+
+| Name | Value |
+|---|---|
+| `DJANGO_SECRET_KEY` | 50+ random characters (`python -c "import secrets;print(secrets.token_urlsafe(50))"`) |
+| `DATABASE_URL` | Supabase transaction pooler URL (port 6543) |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | from step 2 |
+| `R2_PUBLIC_DOMAIN` | `media.okechk.co.ke` |
+| `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` | from step 3 |
+| `NOTIFY_EMAILS` | comma-separated inboxes for enquiry alerts, e.g. `litigation@okechk.co.ke` |
+
+## 5. GitHub (migrations)
+
+1. **Settings → Environments → New environment** `production` (optionally add required reviewers).
+2. Add secret `DATABASE_URL_DIRECT` (session pooler URL) to that environment.
+3. **Actions → Migrate database → Run workflow**.
+4. Create the first admin user from your machine (one-off):
+
+```bash
+DATABASE_URL='<session pooler URL>' uv run python manage.py createsuperuser
+```
+
+## 6. Verify
+
+- `https://<deployment>.vercel.app/healthz/` → `{"status": "ok", "database": "postgresql"}`
+- `/admin/` → log in, open **Site settings**, save once.
+- Static files load (logo on the holding page, admin styles).
+
+## 7. Domain cutover (Phase 6, not now)
+
+Only after the new site is complete: add `okechk.co.ke` and `www.okechk.co.ke` in Vercel →
+update DNS at Cloudflare as Vercel instructs → keep the old Worker until DNS has switched
+→ delete it and `legacy/`.

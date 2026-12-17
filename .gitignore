@@ -104,3 +104,14 @@ temp/
 *.db
 *.sqlite
 *.sqlite3
+
+# Django
+.venv/
+staticfiles/
+media/
+media-private/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.vercel
