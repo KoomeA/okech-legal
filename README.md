@@ -51,6 +51,6 @@ CI (`.github/workflows/ci.yml`) runs all of these against Postgres 16 on every p
 - **Vercel** builds from `pyproject.toml`: entrypoint `config.wsgi:application`, build step
   `collectstatic`. WhiteNoise serves the hashed static files.
 - **Migrations never run in the Vercel build.** They run from the *Migrate database*
-  GitHub Action (manually, or automatically when migrations change on `main`).
+  GitHub Action (manually, or automatically when migrations change on `master`).
 - After every migrate, `core/supabase.py` revokes Supabase's `anon`/`authenticated`
   access to Django's tables and enables RLS, so the Supabase REST API cannot expose them.

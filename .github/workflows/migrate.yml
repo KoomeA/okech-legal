@@ -1,13 +1,13 @@
 # Applies database migrations to Supabase. Migrations are NOT run during the
 # Vercel build: run this workflow (it also runs automatically when migrations
-# change on main). It connects through DATABASE_URL_DIRECT, the Supabase
+# change on master). It connects through DATABASE_URL_DIRECT, the Supabase
 # session pooler (port 5432) or direct connection, never the transaction pooler.
 name: Migrate database
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [master]
     paths: ["**/migrations/**"]
 
 permissions:

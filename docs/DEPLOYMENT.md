@@ -1,11 +1,23 @@
 # Deployment runbook (first-time setup)
 
+## Keeping the live site safe
+
+- The live site is the **Cloudflare Worker `okech-legal`**, deployed by Workers Builds from the
+  **`master`** branch only. All new work happens on `claude/vibrant-carson-0a52l2`; nothing
+  reaches `master` until the cutover in Phase 6.
+- Cloudflare also runs *preview* builds for other branches. They fail on the new branch (it has
+  no `package.json`), which is harmless: previews never replace the production Worker. To stop
+  the red checks, exclude the branch under **Workers → okech-legal → Settings → Builds**.
+- Vercel project **`okech-legal`** (team LegalOs) is set to skip builds of `master` (Ignored Build
+  Step), so it only deploys the new branch as a preview until cutover. At cutover, remove that
+  rule and merge to `master`.
+
 Order matters: database → storage → email → Vercel → migrate → domain.
 
 ## 1. Supabase (database)
 
-1. Create a project (region closest to Vercel's function region, e.g. **eu-central-1 / Frankfurt**
-   or **eu-west-2 / London** for Nairobi). Save the database password in a password manager.
+1. Create a project in **eu-central-1 (Frankfurt)**, the same region as the Vercel functions
+   (`fra1`); a different region adds latency to every page. Save the database password in a password manager.
 2. **Connect → Connection string**, copy two URLs:
    - **Transaction pooler** (port **6543**) → Vercel env `DATABASE_URL`
    - **Session pooler** (port **5432**) or direct connection → GitHub secret `DATABASE_URL_DIRECT`
@@ -27,9 +39,9 @@ Use the existing account. Sending domain `mg.okechk.co.ke` (verify DNS records),
 
 ## 4. Vercel (hosting)
 
-1. **Add New → Project** → import `KoomeA/okech-legal`. Framework preset: Django (auto-detected
-   from `pyproject.toml`). No build settings need changing.
-2. Environment variables (Production and Preview):
+Already created: project `okech-legal`, framework Django, region `fra1` (Frankfurt), linked
+to `KoomeA/okech-legal`, with `DJANGO_SECRET_KEY` and `NOTIFY_EMAILS` set. Still to add
+(Production and Preview):
 
 | Name | Value |
 |---|---|

@@ -73,3 +73,15 @@ def test_http_redirects_to_https_in_production(client, settings):
     response = client.get(reverse("core:home"))
     assert response.status_code == 301
     assert response["Location"].startswith("https://")
+
+
+def test_home_survives_database_outage(client, monkeypatch):
+    from django.db import OperationalError
+
+    def broken(cls):
+        raise OperationalError("database down")
+
+    monkeypatch.setattr(SiteSettings, "get_solo", classmethod(broken))
+    response = client.get(reverse("core:home"))
+    assert response.status_code == 200
+    assert "Pamstech House" in response.content.decode()
