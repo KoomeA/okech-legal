@@ -2,12 +2,12 @@ from django.contrib import admin
 from django.contrib.auth.admin import GroupAdmin as BaseGroupAdmin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import Group, User
-from django.db import models
 from solo.admin import SingletonModelAdmin
 from unfold.admin import ModelAdmin
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
-from .models import SiteSettings
+from .admin_base import BaseAdmin
+from .models import Redirect, SiteSettings
 
 # Re-register auth models so they use the Unfold look.
 admin.site.unregister(User)
@@ -27,19 +27,24 @@ class GroupAdmin(BaseGroupAdmin, ModelAdmin):
 
 
 @admin.register(SiteSettings)
-class SiteSettingsAdmin(SingletonModelAdmin, ModelAdmin):
-    def formfield_for_dbfield(self, db_field, request, **kwargs):
-        # Treat scheme-less URLs as https (Django 6 default).
-        if isinstance(db_field, models.URLField):
-            kwargs.setdefault("assume_scheme", "https")
-        return super().formfield_for_dbfield(db_field, request, **kwargs)
-
+class SiteSettingsAdmin(SingletonModelAdmin, BaseAdmin):
     fieldsets = (
-        ("Firm", {"fields": ("firm_name", "tagline")}),
-        ("Office", {"fields": ("address", "map_embed_url", "office_hours")}),
+        ("Firm", {"classes": ["tab"], "fields": ("firm_name", "tagline", "hero_title", "hero_subtitle")}),
+        ("Office", {"classes": ["tab"], "fields": ("address", "map_embed_url", "office_hours")}),
         (
             "Contact",
-            {"fields": ("primary_phone", "secondary_phone", "whatsapp_number", "primary_email", "secondary_email")},
+            {
+                "classes": ["tab"],
+                "fields": ("primary_phone", "secondary_phone", "whatsapp_number", "primary_email", "secondary_email"),
+            },
         ),
-        ("Social", {"fields": ("linkedin_url", "x_url")}),
+        ("Social", {"classes": ["tab"], "fields": ("linkedin_url", "x_url")}),
+        ("Firm profile", {"classes": ["tab"], "fields": ("firm_profile",)}),
     )
+
+
+@admin.register(Redirect)
+class RedirectAdmin(BaseAdmin):
+    list_display = ("old_path", "new_path", "is_permanent", "created_at")
+    list_filter = ("is_permanent",)
+    search_fields = ("old_path", "new_path")

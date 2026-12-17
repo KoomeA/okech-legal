@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ insight.seo_title|default:insight.title }} | {{ site.firm_name }}{% endblock %}
+{% block meta_description %}{{ insight.seo_description|default:insight.excerpt }}{% endblock %}
+{% block meta_robots %}{% if is_preview %}<meta name="robots" content="noindex, nofollow">{% endif %}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ insight.seo_title|default:insight.title }}{% endblock %}
+{% block og_description %}{{ insight.seo_description|default:insight.excerpt }}{% endblock %}
+{% block og_image %}{% if insight.og_image %}<meta property="og:image" content="{{ insight.og_image.url }}">{% elif insight.hero_image %}<meta property="og:image" content="{{ insight.hero_image.url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block content %}
+{% if is_preview %}
+  <div class="bg-accent py-3 text-center font-sans text-sm font-semibold text-accent-foreground" role="status">
+    Preview · {{ insight.display_status }}{% if insight.published_at %} · publish date {{ insight.published_at|date:"j M Y, H:i" }}{% endif %} · not visible to the public
+  </div>
+{% endif %}
+<article>
+  <header class="on-dark relative isolate overflow-hidden bg-primary">
+    <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_85%_-10%,color-mix(in_oklch,var(--color-secondary)_70%,transparent),transparent_70%)]"></div>
+    <div class="container py-20 sm:py-24">
+      <p class="eyebrow">{{ insight.get_type_display }}</p>
+      <h1 class="display-1 mt-5 max-w-4xl">{{ insight.title }}</h1>
+      <p class="lead mt-6 max-w-3xl">{{ insight.excerpt }}</p>
+      <p class="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 font-sans text-sm">
+        {% for author in insight.authors.all %}<span class="text-primary-foreground">{{ author.name }}</span>{% endfor %}
+        {% if insight.published_at %}<time datetime="{{ insight.published_at|date:'c' }}">{{ insight.published_at|date:"j F Y" }}</time>{% endif %}
+        <span>{{ insight.reading_time }} min read</span>
+      </p>
+    </div>
+  </header>
+  {% if insight.hero_image %}
+    <figure class="container -mt-px pt-12">
+      <img src="{{ insight.hero_image.url }}" alt="{{ insight.hero_image_alt }}" class="aspect-[21/9] w-full object-cover">
+      {% if insight.image_credit %}<figcaption class="mt-2 font-sans text-xs text-muted-foreground">{{ insight.image_credit }}</figcaption>{% endif %}
+    </figure>
+  {% endif %}
+  <div class="container py-16">
+    <div class="mx-auto max-w-[68ch]">
+      {% if insight.takeaways %}
+        <aside class="mb-12 border-l-2 border-accent bg-card p-8" aria-label="Key takeaways">
+          <p class="eyebrow">Key takeaways</p>
+          <ul class="mt-4 space-y-2 font-body">{% for item in insight.takeaways %}<li class="flex gap-3">{% icon "arrow-right" "mt-1.5 size-4 shrink-0 text-accent-ink" %}<span>{{ item }}</span></li>{% endfor %}</ul>
+        </aside>
+      {% endif %}
+      <div class="prose-insight">{{ insight.body|safe }}</div>
+      {% if insight.attachment %}
+        <a href="{{ insight.attachment.url }}" class="btn btn-outline mt-12" download>{% icon "download" %}Download the PDF</a>
+      {% endif %}
+      {% if insight.tags.all %}
+        <ul class="mt-12 flex flex-wrap gap-2 border-t border-border pt-8">{% for tag in insight.tags.all %}<li class="tag">{{ tag.name }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{% include "components/cta_band.html" %}
+{% endblock %}

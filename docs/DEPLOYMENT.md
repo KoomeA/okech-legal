@@ -66,7 +66,23 @@ DATABASE_URL='<session pooler URL>' uv run python manage.py createsuperuser
 ## 6. Verify
 
 - `https://<deployment>.vercel.app/healthz/` → `{"status": "ok", "database": "postgresql"}`
-- `/admin/` → log in, open **Site settings**, save once.
+- `/admin/` → log in, open **Site settings**, fill in the firm details and save.
+- Upload the firm profile PDF under **Site settings → Firm profile**. It is stored in the
+  private R2 bucket and is only handed out through the download form (Phase 4).
+
+## 6a. Staff accounts and roles
+
+Each migration creates three groups and keeps their permissions up to date (it only ever
+adds permissions, so anything you grant by hand is kept):
+
+| Group | Can do |
+|---|---|
+| **Editors** | Everything on content, leads and redirects; publish, schedule and archive insights; edit site settings |
+| **Contributors** | Write insights and submit them for review; cannot publish or edit live insights; no access to leads |
+| **Client care** | Work enquiries, profile downloads and subscribers (assign, close, export) |
+
+To add someone: **Settings → Users → Add**, tick **Staff status**, then add them to one
+group. Keep **Superuser status** for one or two people only.
 - Static files load (logo on the holding page, admin styles).
 
 ## 7. Domain cutover (Phase 6, not now)

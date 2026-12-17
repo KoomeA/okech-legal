@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ area.seo_title|default:area.name }} | {{ site.firm_name }}{% endblock %}
+{% block meta_description %}{{ area.seo_description|default:area.summary }}{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with eyebrow="Practice area" title=area.name lead=area.summary crumb=area.name %}
+<div class="container grid gap-16 py-20 lg:grid-cols-12">
+  <div class="prose-insight lg:col-span-7">{{ area.body|safe }}</div>
+  {% if area.services.all %}
+    <aside class="lg:col-span-5">
+      <div class="card">
+        <p class="eyebrow">How we help</p>
+        <ul class="mt-6 divide-y divide-border">
+          {% for service in area.services.all %}
+            <li class="py-4">
+              <p class="font-serif text-lg font-semibold text-primary">{{ service.name }}</p>
+              {% if service.description %}<p class="mt-1 font-body text-muted-foreground">{{ service.description }}</p>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </aside>
+  {% endif %}
+</div>
+{% include "components/cta_band.html" %}
+{% endblock %}

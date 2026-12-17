@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "unfold",
     "unfold.contrib.filters",
     "unfold.contrib.forms",
+    "unfold.contrib.import_export",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -56,6 +57,8 @@ INSTALLED_APPS = [
     "storages",
     "anymail",
     "django_tailwind_cli",
+    "django_prose_editor",
+    "import_export",
     # Project
     "core",
     "firm",
@@ -72,6 +75,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "core.middleware.RedirectFallbackMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -122,6 +126,10 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+# Staff sign in through /admin/; there is no public account area.
+LOGIN_URL = "admin:login"
+LOGIN_REDIRECT_URL = "admin:index"
 
 LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "Africa/Nairobi"
@@ -285,6 +293,23 @@ def environment_callback(request):
 # Links are callables, not reverse_lazy(): Vercel's build reads (and
 # serialises) settings before Django is set up, so nothing here may resolve
 # URLs at import time.
+def _nav(title, icon, app_label, model, query="", badge=None):
+    """Sidebar link to a model's changelist, shown only to users who may view it.
+
+    Links are callables (resolved per request) because Vercel's builder reads
+    these settings before Django is set up, so URLs cannot be reversed here.
+    """
+    item = {
+        "title": title,
+        "icon": icon,
+        "link": lambda request: reverse(f"admin:{app_label}_{model}_changelist") + query,
+        "permission": lambda request: request.user.has_perm(f"{app_label}.view_{model}"),
+    }
+    if badge:
+        item["badge"] = badge
+    return item
+
+
 UNFOLD = {
     "SITE_TITLE": "Okech K & Co Dashboard",
     "SITE_HEADER": "Okech K & Co",
@@ -327,15 +352,45 @@ UNFOLD = {
             "950": "oklch(25% 0.12 25)",
         },
     },
+    "DASHBOARD_CALLBACK": "core.dashboard.dashboard_callback",
+    "STYLES": [lambda request: static("admin/okech.css")],
     "SIDEBAR": {
         "show_search": True,
-        "show_all_applications": True,
+        "show_all_applications": False,
         "navigation": [
             {
                 "title": "Overview",
                 "items": [
                     {"title": "Dashboard", "icon": "dashboard", "link": lambda request: reverse("admin:index")},
-                    {"title": "View website", "icon": "open_in_new", "link": "/"},
+                    {"title": "View website", "icon": "open_in_new", "link": "/", "active": False},
+                ],
+            },
+            {
+                "title": "Insights",
+                "separator": True,
+                "items": [
+                    _nav("All insights", "article", "insights", "insight"),
+                    _nav("Awaiting review", "rate_review", "insights", "insight", query="?status__exact=in_review"),
+                    _nav("Drafts", "edit_note", "insights", "insight", query="?status__exact=draft"),
+                    _nav("Tags", "sell", "insights", "tag"),
+                ],
+            },
+            {
+                "title": "Firm",
+                "separator": True,
+                "items": [
+                    _nav("Practice areas", "balance", "firm", "practicearea"),
+                    _nav("Sectors", "domain", "firm", "sector"),
+                    _nav("Team", "groups", "firm", "teammember"),
+                ],
+            },
+            {
+                "title": "Leads",
+                "separator": True,
+                "items": [
+                    _nav("Enquiries", "mail", "leads", "enquiry", badge="core.dashboard.new_enquiries_badge"),
+                    _nav("Profile downloads", "download", "leads", "profiledownload"),
+                    _nav("Subscribers", "mark_email_read", "leads", "subscriber"),
                 ],
             },
             {
@@ -346,19 +401,11 @@ UNFOLD = {
                         "title": "Site settings",
                         "icon": "tune",
                         "link": lambda request: reverse("admin:core_sitesettings_change"),
+                        "permission": lambda request: request.user.has_perm("core.view_sitesettings"),
                     },
-                    {
-                        "title": "Users",
-                        "icon": "person",
-                        "link": lambda request: reverse("admin:auth_user_changelist"),
-                        "permission": lambda request: request.user.has_perm("auth.view_user"),
-                    },
-                    {
-                        "title": "Groups",
-                        "icon": "group",
-                        "link": lambda request: reverse("admin:auth_group_changelist"),
-                        "permission": lambda request: request.user.has_perm("auth.view_group"),
-                    },
+                    _nav("Redirects", "alt_route", "core", "redirect"),
+                    _nav("Users", "person", "auth", "user"),
+                    _nav("Groups and roles", "badge", "auth", "group"),
                 ],
             },
         ],

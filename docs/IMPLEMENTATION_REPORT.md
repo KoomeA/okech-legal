@@ -284,7 +284,8 @@ All recommendations above are accepted. Canonical domain **okechk.co.ke**. Offic
 |---|---|
 | 1. Foundation | **Done in code**: Django 5.2 + Unfold, env settings, Supabase/R2/Mailgun wiring, Supabase API lockdown, health check, CI, migrate workflow, holding page. Cloud accounts still to be connected (see `docs/DEPLOYMENT.md`). |
 | 2. Design system | **Done in code**: Tailwind v4 (standalone CLI) with the exact brand tokens, self-hosted Playfair Display / Lora / Inter, base layout with sticky header, accessible mobile menu, footer, WhatsApp button, branded 404/500, component partials (section heading, page hero, feature, practice/insight cards, CTA band, form fields, article prose), scroll-reveal motion with reduced-motion support. Gallery at `/styleguide/`. |
-| 3–6 | Not started |
+| 3. Content model and dashboard | **Done in code**: practice areas (with services), sectors, team, insights (types, workflow, scheduling, key takeaways, PDF attachments, SEO fields, reading time), tags, enquiries, profile downloads, subscribers, redirects. Unfold admin with tabbed editors, sanitised rich text, drag ordering, filters, bulk and row actions, CSV/Excel export and subscriber import. Roles: Editors, Contributors (draft and submit for review only), Client care (leads only). Signed 7-day preview links for drafts. Dashboard with KPIs, 12-week activity chart, insights by practice area, and work queues (unassigned enquiries, awaiting review, scheduled). |
+| 4–6 | Not started |
 
 ## 11. Next step (original)
 

@@ -1,0 +1,131 @@
+{% extends "admin/base.html" %}
+{% load i18n unfold %}
+
+{% block title %}{% trans "Dashboard" %} | {{ site_title|default:_("Django site admin") }}{% endblock %}
+
+{% block branding %}{% include "unfold/helpers/site_branding.html" %}{% endblock %}
+
+{% block content %}
+<div class="okech-dashboard">
+  <div class="flex flex-col gap-4 mb-8 md:flex-row md:items-end md:justify-between">
+    <div>
+      <p class="okech-eyebrow">{% now "l j F Y" %}</p>
+      <h1 class="okech-serif text-3xl text-important mt-1">Welcome back{% if request.user.first_name %}, {{ request.user.first_name }}{% endif %}</h1>
+    </div>
+    {% url "admin:insights_insight_add" as add_insight_url %}{% url "admin:leads_enquiry_export" as export_url %}
+    <div class="flex flex-wrap gap-2">
+      {% if can_add_insight %}
+        {% component "unfold/components/button.html" with href=add_insight_url variant="primary" %}
+          <span class="material-symbols-outlined text-sm">add</span> New insight
+        {% endcomponent %}
+      {% endif %}
+      {% if can_view_leads %}
+        {% component "unfold/components/button.html" with href=export_url variant="default" %}
+          <span class="material-symbols-outlined text-sm">download</span> Export enquiries
+        {% endcomponent %}
+      {% endif %}
+      {% component "unfold/components/button.html" with href="/" variant="default" %}
+        <span class="material-symbols-outlined text-sm">open_in_new</span> View website
+      {% endcomponent %}
+    </div>
+  </div>
+
+  {% if kpis %}
+    <div class="grid grid-cols-1 gap-6 mb-8 md:grid-cols-2 xl:grid-cols-4">
+      {% for kpi in kpis %}
+        {% component "unfold/components/card.html" with href=kpi.href %}
+          <p class="text-subtle text-sm">{{ kpi.title }}</p>
+          <p class="okech-serif text-3xl text-important mt-1">{{ kpi.value }}</p>
+          <p class="text-xs text-subtle mt-1">
+            {% if kpi.change is not None %}
+              <span class="{% if kpi.change >= 0 %}text-green-700 dark:text-green-400{% else %}text-red-700 dark:text-red-400{% endif %} font-semibold">{% if kpi.change >= 0 %}+{% endif %}{{ kpi.change }}%</span> vs previous week ·
+            {% endif %}
+            {{ kpi.footer }}
+          </p>
+        {% endcomponent %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="grid grid-cols-1 gap-6 mb-8 lg:grid-cols-3">
+    {% if can_view_leads %}
+      <div class="lg:col-span-2 flex">
+        {% component "unfold/components/card.html" with title="Enquiries and profile downloads" description="Per week, last 12 weeks" %}
+          <div class="flex gap-4 mb-3 text-xs text-subtle" aria-hidden="true">
+            <span class="flex items-center gap-1.5"><span class="okech-swatch okech-swatch--merlot"></span>Enquiries</span>
+            <span class="flex items-center gap-1.5"><span class="okech-swatch okech-swatch--gold"></span>Profile downloads</span>
+          </div>
+          {% component "unfold/components/chart/bar.html" with data=activity_chart height=260 %}{% endcomponent %}
+        {% endcomponent %}
+      </div>
+    {% endif %}
+    {% if can_view_insights %}
+      <div class="flex{% if not can_view_leads %} lg:col-span-3{% endif %}">
+        {% component "unfold/components/card.html" with title="Insights by practice area" description="Published to date" %}
+          {% if practice_breakdown %}
+            <ul class="okech-bars">
+              {% for row in practice_breakdown %}
+                <li>
+                  <div class="flex justify-between gap-3 text-sm"><span class="truncate">{{ row.name }}</span><span class="font-semibold text-important">{{ row.count }}</span></div>
+                  <div class="okech-bar"><span style="width: {{ row.pct }}%"></span></div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-sm text-subtle">Nothing published yet.</p>
+          {% endif %}
+        {% endcomponent %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    {% if can_view_leads %}
+      {% component "unfold/components/card.html" with title="Unassigned enquiries" description="Open and waiting for an owner" %}
+        <ul class="okech-list">
+          {% for enquiry in unassigned_enquiries %}
+            <li>
+              <a href="{% url 'admin:leads_enquiry_change' enquiry.pk %}" class="okech-row">
+                <span class="font-semibold text-important truncate">{{ enquiry.name }}</span>
+                <span class="text-xs text-subtle">{{ enquiry.practice_area|default:"General" }} · {{ enquiry.created_at|timesince }} ago</span>
+              </a>
+            </li>
+          {% empty %}
+            <li class="text-subtle text-sm">Nothing waiting. Well done.</li>
+          {% endfor %}
+        </ul>
+      {% endcomponent %}
+    {% endif %}
+    {% if can_view_insights %}
+      {% component "unfold/components/card.html" with title="Awaiting review" description="Submitted by contributors" %}
+        <ul class="okech-list">
+          {% for insight in in_review %}
+            <li>
+              <a href="{% url 'admin:insights_insight_change' insight.pk %}" class="okech-row">
+                <span class="font-semibold text-important truncate">{{ insight.title }}</span>
+                <span class="text-xs text-subtle">Updated {{ insight.updated_at|timesince }} ago</span>
+              </a>
+            </li>
+          {% empty %}
+            <li class="text-subtle text-sm">No drafts waiting for review.</li>
+          {% endfor %}
+        </ul>
+      {% endcomponent %}
+      {% component "unfold/components/card.html" with title="Scheduled" description="Publishes automatically" %}
+        <ul class="okech-list">
+          {% for insight in scheduled %}
+            <li>
+              <a href="{% url 'admin:insights_insight_change' insight.pk %}" class="okech-row">
+                <span class="font-semibold text-important truncate">{{ insight.title }}</span>
+                <span class="text-xs text-subtle">{{ insight.published_at|date:"D j M, H:i" }}</span>
+              </a>
+            </li>
+          {% empty %}
+            <li class="text-subtle text-sm">Nothing scheduled.</li>
+          {% endfor %}
+        </ul>
+      {% endcomponent %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

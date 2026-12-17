@@ -11,13 +11,15 @@ The previous React/Cloudflare site lives in `legacy/` for reference until cutove
 
 ```
 config/      settings (all env-driven), urls, wsgi (Vercel entrypoint)
-core/        site-wide pieces: SiteSettings, health check, Supabase lockdown
-firm/        practice areas, sectors, team            (models: Phase 3)
-insights/    articles, alerts, publications           (models: Phase 3)
-leads/       enquiries, profile downloads, subscribers (models: Phase 3)
-templates/   base layout, partials (header, footer), components, icons
+core/        site-wide pieces: SiteSettings, Redirects, roles, dashboard data,
+             rich-text and upload helpers, health check, Supabase lockdown
+firm/        practice areas (+ services), sectors, team
+insights/    articles, alerts, publications; workflow, signed draft previews
+leads/       enquiries, profile downloads, subscribers (export / import)
+templates/   base layout, partials, components, icons; admin/index.html (dashboard)
 assets/css/  Tailwind v4 source (site.css): brand tokens, fonts, components
-static/      fonts, images, vendored Alpine.js, site.js; Tailwind writes css/site.css here
+static/      fonts, images, vendored Alpine.js, site.js, admin/okech.css;
+             Tailwind writes css/site.css here
 scripts/     build_assets.py (Tailwind build + collectstatic; Vercel build command)
 tests/       pytest suite
 ```

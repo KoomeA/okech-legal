@@ -13,6 +13,9 @@ dependencies = [
     "django-anymail[mailgun]",
     "django-solo",
     "django-tailwind-cli>=4.10.1",
+    "django-prose-editor[sanitize]>=0.32.0",
+    "django-import-export>=4.4.7",
+    "pillow>=13.0.0",
 ]
 
 [dependency-groups]

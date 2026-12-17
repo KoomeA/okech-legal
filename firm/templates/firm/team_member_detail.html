@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ member.seo_title|default:member.name }} | {{ site.firm_name }}{% endblock %}
+{% block meta_description %}{{ member.seo_description|default:member.summary }}{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with eyebrow=member.role title=member.name lead=member.credentials crumb=member.name %}
+<div class="container grid gap-16 py-20 lg:grid-cols-12">
+  <aside class="lg:col-span-4">
+    {% if member.photo %}
+      <div class="frame-corners"><img src="{{ member.photo.url }}" alt="Portrait of {{ member.name }}" class="aspect-[4/5] w-full object-cover"></div>
+    {% endif %}
+    <ul class="mt-10 space-y-3 font-sans text-sm">
+      {% if member.email %}<li><a href="mailto:{{ member.email }}" class="flex items-center gap-3 hover:text-secondary">{% icon "mail" "size-4 text-accent-ink" %}{{ member.email }}</a></li>{% endif %}
+      {% if member.phone %}<li><a href="{{ member.phone|tel_href }}" class="flex items-center gap-3 hover:text-secondary">{% icon "phone" "size-4 text-accent-ink" %}{{ member.phone }}</a></li>{% endif %}
+      {% if member.linkedin_url %}<li><a href="{{ member.linkedin_url }}" rel="noopener" target="_blank" class="flex items-center gap-3 hover:text-secondary">{% icon "linkedin" "size-4 text-accent-ink" %}LinkedIn</a></li>{% endif %}
+    </ul>
+    {% if member.practice_areas.all %}
+      <p class="eyebrow mt-10">Practice areas</p>
+      <ul class="mt-4 flex flex-wrap gap-2">
+        {% for area in member.practice_areas.all %}<li><a href="{{ area.get_absolute_url }}" class="tag hover:border-accent">{{ area.name }}</a></li>{% endfor %}
+      </ul>
+    {% endif %}
+  </aside>
+  <div class="prose-insight lg:col-span-8">{{ member.bio|safe }}</div>
+</div>
+{% endblock %}

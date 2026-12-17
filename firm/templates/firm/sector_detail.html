@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ sector.seo_title|default:sector.name }} | {{ site.firm_name }}{% endblock %}
+{% block meta_description %}{{ sector.seo_description|default:sector.summary }}{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with eyebrow="Sector" title=sector.name lead=sector.summary crumb=sector.name %}
+<div class="container py-20"><div class="prose-insight">{{ sector.body|safe }}</div></div>
+{% include "components/cta_band.html" %}
+{% endblock %}
