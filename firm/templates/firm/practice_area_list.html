@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block title %}Practice areas | {{ site.firm_name }}{% endblock %}
+{% block meta_description %}Corporate, commercial and tax; real estate, banking and finance; dispute resolution; and private client services from {{ site.firm_name }}, Nairobi.{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with eyebrow="Practice areas" title="Depth of expertise, organised for you" lead="Our expertise is organised into specialised departments to ensure depth of service, bridging the gap between rigid legal theory and dynamic business needs." crumb="Practice areas" %}
+
+<section class="py-20 sm:py-28">
+  <div class="container">
+    {% if areas %}
+      <nav aria-label="Departments" class="mb-16 flex flex-wrap gap-3" data-reveal>
+        {% for area in areas %}<a href="#{{ area.slug }}" class="tag hover:border-accent hover:text-secondary">{{ area.name }}</a>{% endfor %}
+      </nav>
+      <div class="space-y-24">
+        {% for area in areas %}
+          <article id="{{ area.slug }}" class="scroll-mt-28 grid gap-10 border-t border-border pt-12 lg:grid-cols-12">
+            <div class="lg:col-span-4" data-reveal>
+              <div class="flex items-center gap-4">
+                <div class="icon-tile">{% icon area.icon %}</div>
+                <span class="font-serif text-3xl text-accent">{{ forloop.counter|stringformat:"02d" }}</span>
+              </div>
+              <h2 class="display-2 mt-6 text-3xl sm:text-4xl">{{ area.name }}</h2>
+              <p class="mt-4 font-body text-lg leading-relaxed text-muted-foreground">{{ area.summary }}</p>
+              <a href="{{ area.get_absolute_url }}" class="btn btn-outline mt-8">Explore {{ area.name }} {% icon "arrow-right" "icon-arrow" %}</a>
+            </div>
+            <div class="grid gap-6 sm:grid-cols-2 lg:col-span-8">
+              {% for service in area.services.all %}
+                <div class="card p-7" data-reveal style="--reveal-delay: {% widthratio forloop.counter0 1 80 %}">
+                  <h3 class="font-serif text-lg font-semibold text-primary">{{ service.name }}</h3>
+                  {% if service.points %}
+                    <ul class="list-points mt-4 space-y-2 font-sans text-sm leading-relaxed text-muted-foreground">
+                      {% for point in service.points %}<li>{{ point }}</li>{% endfor %}
+                    </ul>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="lead">Our practice areas will be listed here shortly.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if sectors %}
+<section class="border-t border-border bg-muted/50 py-20 sm:py-28">
+  <div class="container">
+    <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+      {% include "components/section_heading.html" with eyebrow="Industries" title="Sector expertise" lead="Our firm does not operate in a vacuum. We align our legal services with the specific commercial realities of key economic sectors." %}
+      <a href="{% url 'firm:sectors' %}" class="btn btn-outline shrink-0" data-reveal>All sectors {% icon "arrow-right" "icon-arrow" %}</a>
+    </div>
+    <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {% for sector in sectors %}
+        <li data-reveal><a href="{{ sector.get_absolute_url }}" class="card card-interactive flex h-full items-center justify-between gap-3 p-5 font-serif text-lg text-primary">{{ sector.name }}{% icon "arrow-up-right" "size-4 shrink-0 text-accent-ink" %}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% include "components/cta_band.html" with title="Ready to discuss your legal needs?" text="Contact us today to schedule a consultation with our specialised legal team." %}
+{% endblock %}

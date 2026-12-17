@@ -285,7 +285,17 @@ All recommendations above are accepted. Canonical domain **okechk.co.ke**. Offic
 | 1. Foundation | **Done in code**: Django 5.2 + Unfold, env settings, Supabase/R2/Mailgun wiring, Supabase API lockdown, health check, CI, migrate workflow, holding page. Cloud accounts still to be connected (see `docs/DEPLOYMENT.md`). |
 | 2. Design system | **Done in code**: Tailwind v4 (standalone CLI) with the exact brand tokens, self-hosted Playfair Display / Lora / Inter, base layout with sticky header, accessible mobile menu, footer, WhatsApp button, branded 404/500, component partials (section heading, page hero, feature, practice/insight cards, CTA band, form fields, article prose), scroll-reveal motion with reduced-motion support. Gallery at `/styleguide/`. |
 | 3. Content model and dashboard | **Done in code**: practice areas (with services), sectors, team, insights (types, workflow, scheduling, key takeaways, PDF attachments, SEO fields, reading time), tags, enquiries, profile downloads, subscribers, redirects. Unfold admin with tabbed editors, sanitised rich text, drag ordering, filters, bulk and row actions, CSV/Excel export and subscriber import. Roles: Editors, Contributors (draft and submit for review only), Client care (leads only). Signed 7-day preview links for drafts. Dashboard with KPIs, 12-week activity chart, insights by practice area, and work queues (unassigned enquiries, awaiting review, scheduled). |
-| 4–6 | Not started |
+| 4. Public site and lead capture | **Done in code**: content from the old site moved into the database by a data migration (4 practice areas with 14 services, 7 sectors, the founder's profile, home-page copy). Pages: home (hero, highlights, who we are, practice areas, values, founder's message, sectors, latest insights, firm profile and call to action), practice areas and detail (services accordion, enquiry card, key contacts, related insights), sectors and detail, team and profile, a basic insights list, and editable legal pages (privacy, terms, disclaimer, careers). A working contact form that saves the enquiry and emails the firm and the visitor. The firm profile is behind a short form and a signed 7-day download link (redirects to a 10-minute signed R2 link). Spam protection: honeypot, signed time check and 5 per hour per IP (stored hashed). Consent is recorded on every form. Sitemap, robots.txt, JSON-LD (LegalService, Person) and a 301 from `/news-insights`. |
+| 5–6 | Not started |
+
+### Phase 4 content decisions to confirm
+
+- **Founder credentials**: the Team-page version, "LL.M (UoN), LL.B (UoN), Dip. Law (KSL), CPS (K)". The old about page omitted CPS (K).
+- **Founder email**: left blank. The old site used an address on another domain.
+- **Map**: now a search for the Westlands address. The old embed pointed to Upper Hill. An exact embed can be pasted in Site settings.
+- **Legal pages**: privacy (aligned with the Data Protection Act 2019), terms, disclaimer and careers are drafts the firm must review before launch. Edit them under **Pages**.
+- **Founder portrait**: served from the bundled image until a photo is uploaded on his profile.
+- **Firm profile PDF**: must be uploaded in Site settings. Requests made before that are saved, and the visitor is told the firm will send it, so staff should follow them up from the dashboard.
 
 ## 11. Next step (original)
 

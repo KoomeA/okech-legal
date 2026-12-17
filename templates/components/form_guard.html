@@ -1,0 +1,10 @@
+{% comment %}Spam guard fields (honeypot + signed time) and non-field errors.{% endcomment %}
+<div class="field-trap" aria-hidden="true">
+  <label for="{{ form.website.id_for_label }}">{{ form.website.label }}</label>{{ form.website }}
+</div>
+{{ form.ts }}
+{% if form.non_field_errors %}
+  <div class="border-l-2 border-destructive bg-destructive/5 px-4 py-3 font-sans text-sm text-destructive" role="alert">
+    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+{% endif %}

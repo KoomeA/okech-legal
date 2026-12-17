@@ -7,7 +7,7 @@ from unfold.admin import ModelAdmin
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
 from .admin_base import BaseAdmin
-from .models import Redirect, SiteSettings
+from .models import Page, Redirect, SiteSettings
 
 # Re-register auth models so they use the Unfold look.
 admin.site.unregister(User)
@@ -29,7 +29,23 @@ class GroupAdmin(BaseGroupAdmin, ModelAdmin):
 @admin.register(SiteSettings)
 class SiteSettingsAdmin(SingletonModelAdmin, BaseAdmin):
     fieldsets = (
-        ("Firm", {"classes": ["tab"], "fields": ("firm_name", "tagline", "hero_title", "hero_subtitle")}),
+        ("Firm", {"classes": ["tab"], "fields": ("firm_name", "tagline")}),
+        (
+            "Home page",
+            {
+                "classes": ["tab"],
+                "fields": (
+                    "hero_title",
+                    "hero_subtitle",
+                    "highlights",
+                    "about_heading",
+                    "about_body",
+                    "founder",
+                    "founder_quote",
+                    "founder_message",
+                ),
+            },
+        ),
         ("Office", {"classes": ["tab"], "fields": ("address", "map_embed_url", "office_hours")}),
         (
             "Contact",
@@ -40,6 +56,18 @@ class SiteSettingsAdmin(SingletonModelAdmin, BaseAdmin):
         ),
         ("Social", {"classes": ["tab"], "fields": ("linkedin_url", "x_url")}),
         ("Firm profile", {"classes": ["tab"], "fields": ("firm_profile",)}),
+    )
+
+
+@admin.register(Page)
+class PageAdmin(BaseAdmin):
+    list_display = ("title", "slug", "is_published", "show_in_footer", "updated_at")
+    list_filter = ("is_published", "show_in_footer")
+    search_fields = ("title", "body")
+    prepopulated_fields = {"slug": ("title",)}  # noqa: RUF012
+    fieldsets = (
+        ("Content", {"classes": ["tab"], "fields": ("title", "slug", "intro", "body")}),
+        ("Visibility", {"classes": ["tab"], "fields": ("is_published", "show_in_footer", "seo_description")}),
     )
 
 

@@ -17,6 +17,16 @@
         {% endif %}
       </div>
 
+      {% if footer.areas %}
+        <nav aria-label="Practice areas" class="lg:col-span-3">
+          <h2 class="font-serif text-lg text-primary-foreground">Practice areas</h2>
+          <ul class="mt-5 space-y-3">
+            {% for area in footer.areas %}<li><a href="{{ area.get_absolute_url }}" class="transition-colors hover:text-accent">{{ area.name }}</a></li>{% endfor %}
+            <li><a href="{% url 'firm:sectors' %}" class="transition-colors hover:text-accent">Sectors we serve</a></li>
+          </ul>
+        </nav>
+      {% endif %}
+
       <div class="lg:col-span-3">
         <h2 class="font-serif text-lg text-primary-foreground">Visit us</h2>
         <address class="mt-5 flex gap-3 leading-relaxed not-italic">
@@ -29,11 +39,7 @@
             <span>{{ site.office_hours|linebreaksbr }}</span>
           </p>
         {% endif %}
-      </div>
-
-      <div class="lg:col-span-3">
-        <h2 class="font-serif text-lg text-primary-foreground">Talk to us</h2>
-        <ul class="mt-5 space-y-3">
+        <ul class="mt-6 space-y-3 border-t border-primary-foreground/10 pt-6">
           <li><a href="{{ site.primary_phone|tel_href }}" class="flex items-center gap-3 transition-colors hover:text-accent">{% icon "phone" "size-4 text-accent" %}{{ site.primary_phone }}</a></li>
           {% if site.secondary_phone %}<li><a href="{{ site.secondary_phone|tel_href }}" class="flex items-center gap-3 transition-colors hover:text-accent">{% icon "phone" "size-4 text-accent" %}{{ site.secondary_phone }}</a></li>{% endif %}
           <li><a href="mailto:{{ site.primary_email }}" class="flex items-center gap-3 break-all transition-colors hover:text-accent">{% icon "mail" "size-4 shrink-0 text-accent" %}{{ site.primary_email }}</a></li>
@@ -48,13 +54,21 @@
           {% for item in nav_items %}
             <li><a href="{{ item.href }}" class="transition-colors hover:text-accent">{{ item.label }}</a></li>
           {% endfor %}
+          <li><a href="{% url 'leads:firm_profile' %}" class="transition-colors hover:text-accent">Firm profile</a></li>
         </ul>
       </nav>
     </div>
 
-    <div class="mt-16 flex flex-col gap-4 border-t border-primary-foreground/10 pt-8 text-xs sm:flex-row sm:items-center sm:justify-between">
+    <p class="mt-16 border-t border-primary-foreground/10 pt-8 text-xs leading-relaxed">
+      {{ site.firm_name }} are Advocates of the High Court of Kenya. Content on this website is general information, not legal advice, and contacting us does not create an advocate–client relationship.
+    </p>
+    <div class="mt-6 flex flex-col gap-4 text-xs sm:flex-row sm:items-center sm:justify-between">
       <p>&copy; {% now "Y" %} {{ site.firm_name }}. All rights reserved.</p>
-      <p>Advocates of the High Court of Kenya</p>
+      {% if footer.pages %}
+        <ul class="flex flex-wrap gap-x-6 gap-y-2">
+          {% for page in footer.pages %}<li><a href="{{ page.get_absolute_url }}" class="transition-colors hover:text-accent">{{ page.title }}</a></li>{% endfor %}
+        </ul>
+      {% endif %}
     </div>
   </div>
 </footer>

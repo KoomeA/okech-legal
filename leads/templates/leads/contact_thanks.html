@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Message sent | {{ site.firm_name }}{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="py-24 sm:py-32">
+  <div class="container max-w-2xl text-center">
+    <span class="icon-tile mx-auto size-16">{% icon "mail" "size-7" %}</span>
+    <h1 class="display-2 mt-8 animate-fade-up">Thank you. Your message is with us.</h1>
+    <p class="lead mt-6">An advocate will be in touch, usually within one working day. We have also sent a confirmation to your email address.</p>
+    <p class="mt-6 font-sans text-sm text-muted-foreground">Urgent? Call <a href="{{ site.primary_phone|tel_href }}" class="font-semibold text-secondary">{{ site.primary_phone }}</a>.</p>
+    <div class="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+      <a href="{% url 'insights:index' %}" class="btn btn-primary">Read our insights</a>
+      <a href="/" class="btn btn-outline">Back to home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

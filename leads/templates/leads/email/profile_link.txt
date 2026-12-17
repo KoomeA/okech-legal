@@ -1,0 +1,11 @@
+{% autoescape off %}Dear {{ download.name }},
+
+Thank you for your interest in {{ site.firm_name }}. You can download our firm profile here (the link works for 7 days):
+
+{{ url }}
+
+If you would like to discuss how we can help, reply to this email or call us on {{ site.primary_phone }}.
+
+Kind regards,
+{{ site.firm_name }}
+{% endautoescape %}

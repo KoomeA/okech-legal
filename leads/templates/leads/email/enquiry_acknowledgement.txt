@@ -1,0 +1,15 @@
+{% autoescape off %}Dear {{ enquiry.name }},
+
+Thank you for contacting {{ site.firm_name }}. We have received your message and an advocate will be in touch, usually within one working day.
+
+If your matter is urgent, please call us on {{ site.primary_phone }}.
+
+For your records, you wrote:
+"{{ enquiry.message|truncatewords:80 }}"
+
+Kind regards,
+{{ site.firm_name }}
+{{ site.address }}
+
+This message confirms receipt only. It does not create an advocate–client relationship.
+{% endautoescape %}

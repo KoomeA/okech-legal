@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Contact us | {{ site.firm_name }}{% endblock %}
+{% block meta_description %}Contact {{ site.firm_name }}: {{ site.address_line }}. Call {{ site.primary_phone }} or send us a confidential enquiry.{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with eyebrow="Contact" title="Let’s talk about your matter" lead="Get in touch with our legal team to discuss your case or business requirements. We are committed to prompt and professional assistance." crumb="Contact" %}
+
+<section class="py-20 sm:py-24">
+  <div class="container grid gap-16 lg:grid-cols-12">
+    <div class="space-y-10 lg:col-span-5">
+      <div data-reveal>
+        <h2 class="display-2 text-3xl">Reach us directly</h2>
+        <p class="mt-4 font-body text-lg leading-relaxed text-muted-foreground">Whether you have a specific legal question or need comprehensive representation, our team is ready to help.</p>
+      </div>
+      <dl class="space-y-8 font-sans">
+        <div class="flex gap-5" data-reveal>
+          <div class="icon-tile">{% icon "map-pin" %}</div>
+          <div><dt class="font-serif text-lg font-semibold text-primary">Our office</dt>
+            <dd class="mt-1 leading-relaxed text-muted-foreground"><address class="not-italic">{{ site.address|linebreaksbr }}</address>
+              <a href="{{ site.directions_url }}" class="btn-link mt-2" rel="noopener" target="_blank">Get directions {% icon "arrow-up-right" %}</a></dd></div>
+        </div>
+        <div class="flex gap-5" data-reveal>
+          <div class="icon-tile">{% icon "phone" %}</div>
+          <div><dt class="font-serif text-lg font-semibold text-primary">Phone</dt>
+            <dd class="mt-1 space-y-1 text-muted-foreground">
+              <a href="{{ site.primary_phone|tel_href }}" class="block hover:text-secondary">{{ site.primary_phone }}</a>
+              {% if site.secondary_phone %}<a href="{{ site.secondary_phone|tel_href }}" class="block hover:text-secondary">{{ site.secondary_phone }}</a>{% endif %}
+              {% if site.whatsapp_number %}<a href="{{ site.whatsapp_url }}" class="btn-link" rel="noopener" target="_blank">{% icon "whatsapp" %}Message us on WhatsApp</a>{% endif %}
+            </dd></div>
+        </div>
+        <div class="flex gap-5" data-reveal>
+          <div class="icon-tile">{% icon "mail" %}</div>
+          <div><dt class="font-serif text-lg font-semibold text-primary">Email</dt>
+            <dd class="mt-1 space-y-1 text-muted-foreground">
+              <a href="mailto:{{ site.primary_email }}" class="block break-all hover:text-secondary">{{ site.primary_email }}</a>
+              {% if site.secondary_email %}<a href="mailto:{{ site.secondary_email }}" class="block break-all hover:text-secondary">{{ site.secondary_email }}</a>{% endif %}
+            </dd></div>
+        </div>
+        {% if site.office_hours %}
+          <div class="flex gap-5" data-reveal>
+            <div class="icon-tile">{% icon "clock" %}</div>
+            <div><dt class="font-serif text-lg font-semibold text-primary">Office hours</dt>
+              <dd class="mt-1 leading-relaxed text-muted-foreground">{{ site.office_hours|linebreaksbr }}</dd></div>
+          </div>
+        {% endif %}
+      </dl>
+    </div>
+
+    <div class="lg:col-span-7">
+      <form method="post" action="{% url 'leads:contact' %}" class="relative space-y-6 border border-border border-t-accent border-t-2 bg-card p-7 shadow-[0_30px_60px_-40px] shadow-primary/40 sm:p-10" novalidate data-reveal>
+        {% csrf_token %}
+        {% if source %}<input type="hidden" name="next" value="{{ source }}">{% endif %}
+        <div>
+          <h2 class="heading-3">Send us a message</h2>
+          <p class="mt-2 font-sans text-sm text-muted-foreground">We usually reply within one working day.</p>
+        </div>
+        {% include "components/form_guard.html" %}
+        <div class="grid gap-6 sm:grid-cols-2">
+          {% include "components/field.html" with field=form.name %}
+          {% include "components/field.html" with field=form.email %}
+          {% include "components/field.html" with field=form.phone %}
+          {% include "components/field.html" with field=form.organisation %}
+        </div>
+        {% include "components/field.html" with field=form.practice_area %}
+        {% include "components/field.html" with field=form.subject %}
+        {% include "components/field.html" with field=form.message %}
+        {% include "components/field.html" with field=form.consent %}
+        <button type="submit" class="btn btn-secondary btn-lg w-full sm:w-auto">Send message {% icon "arrow-right" "icon-arrow" %}</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Map" class="border-t border-border">
+  <iframe src="{{ site.map_url }}" title="Map showing our office: {{ site.address_line }}" class="block h-[26rem] w-full grayscale-[60%]" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+</section>
+
+<section class="bg-muted/50 py-16">
+  <div class="container flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+    <div data-reveal>
+      <h2 class="heading-3">Get our firm profile</h2>
+      <p class="mt-2 font-body text-muted-foreground">Our expertise, team and approach in one PDF.</p>
+    </div>
+    <div data-reveal>{% include "components/profile_dialog.html" with variant="btn-primary" %}</div>
+  </div>
+</section>
+{% endblock %}

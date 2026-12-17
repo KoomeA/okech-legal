@@ -37,6 +37,11 @@ Use the existing account. Sending domain `mg.okechk.co.ke` (verify DNS records),
 → `MAILGUN_API_KEY`. If the domain is in the EU region also set
 `MAILGUN_API_URL=https://api.eu.mailgun.net/v3`.
 
+The contact form and the firm-profile form send email. Without `MAILGUN_API_KEY`, mail is
+only written to the logs, but submissions are still saved and appear in the dashboard.
+Set `NOTIFY_EMAILS` (comma-separated) to choose who is told about new enquiries; the
+default is `litigation@okechk.co.ke`.
+
 ## 4. Vercel (hosting)
 
 Already created: project `okech-legal`, framework Django, region `fra1` (Frankfurt), linked
@@ -68,7 +73,11 @@ DATABASE_URL='<session pooler URL>' uv run python manage.py createsuperuser
 - `https://<deployment>.vercel.app/healthz/` → `{"status": "ok", "database": "postgresql"}`
 - `/admin/` → log in, open **Site settings**, fill in the firm details and save.
 - Upload the firm profile PDF under **Site settings → Firm profile**. It is stored in the
-  private R2 bucket and is only handed out through the download form (Phase 4).
+  private R2 bucket and is only handed out through the download form: visitors get a
+  link that works for 7 days, which hands them a 10-minute signed R2 link.
+- Review the draft legal pages under **Pages** (privacy, terms, disclaimer, careers)
+  before launch.
+- Send a test enquiry from `/contact/` and check that both emails arrive.
 
 ## 6a. Staff accounts and roles
 
@@ -83,7 +92,7 @@ adds permissions, so anything you grant by hand is kept):
 
 To add someone: **Settings → Users → Add**, tick **Staff status**, then add them to one
 group. Keep **Superuser status** for one or two people only.
-- Static files load (logo on the holding page, admin styles).
+- Static files load (fonts, images and admin styles).
 
 ## 7. Domain cutover (Phase 6, not now)
 

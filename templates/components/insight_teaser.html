@@ -1,0 +1,6 @@
+{% comment %}Insight card from an Insight object: {% include "components/insight_teaser.html" with insight=insight %}{% endcomment %}
+{% if insight.hero_image %}
+  {% include "components/insight_card.html" with href=insight.get_absolute_url category=insight.get_type_display title=insight.title excerpt=insight.excerpt date=insight.published_at|date:"j M Y" reading_time=insight.reading_time image_url=insight.hero_image.url %}
+{% else %}
+  {% include "components/insight_card.html" with href=insight.get_absolute_url category=insight.get_type_display title=insight.title excerpt=insight.excerpt date=insight.published_at|date:"j M Y" reading_time=insight.reading_time %}
+{% endif %}

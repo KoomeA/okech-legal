@@ -1,26 +1,82 @@
 {% extends "base.html" %}
 {% load ui %}
-{% block title %}{{ member.seo_title|default:member.name }} | {{ site.firm_name }}{% endblock %}
-{% block meta_description %}{{ member.seo_description|default:member.summary }}{% endblock %}
+{% block title %}{{ member.seo_title|default:member.name }}, {{ member.role }} | {{ site.firm_name }}{% endblock %}
+{% block meta_description %}{{ member.seo_description|default:member.summary|default:member.role }}{% endblock %}
+{% block og_type %}profile{% endblock %}
+{% block og_title %}{{ member.name }}, {{ member.role }}{% endblock %}
+{% block head %}
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Person", "name": "{{ member.name|escapejs }}", "jobTitle": "{{ member.role|escapejs }}",
+ "worksFor": {"@type": "LegalService", "name": "{{ site.firm_name|escapejs }}"}, "url": "{{ request.scheme }}://{{ request.get_host }}{{ member.get_absolute_url }}"{% if member.linkedin_url %}, "sameAs": ["{{ member.linkedin_url|escapejs }}"]{% endif %}}
+</script>
+{% endblock %}
 {% block content %}
-{% include "components/page_hero.html" with eyebrow=member.role title=member.name lead=member.credentials crumb=member.name %}
-<div class="container grid gap-16 py-20 lg:grid-cols-12">
-  <aside class="lg:col-span-4">
-    {% if member.photo %}
-      <div class="frame-corners"><img src="{{ member.photo.url }}" alt="Portrait of {{ member.name }}" class="aspect-[4/5] w-full object-cover"></div>
+<section class="on-dark relative isolate overflow-hidden bg-primary">
+  <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_85%_-10%,color-mix(in_oklch,var(--color-secondary)_70%,transparent),transparent_70%)]"></div>
+  <div class="container grid gap-12 pt-14 pb-16 lg:grid-cols-12 lg:items-end lg:pb-0">
+    <div class="lg:col-span-7 lg:pb-20">
+      <nav aria-label="Breadcrumb" class="mb-8 font-sans text-xs">
+        <ol class="flex items-center gap-2">
+          <li><a href="/" class="hover:text-accent">Home</a></li><li aria-hidden="true" class="text-accent">/</li>
+          <li><a href="{% url 'firm:team' %}" class="hover:text-accent">Our team</a></li><li aria-hidden="true" class="text-accent">/</li>
+          <li aria-current="page" class="text-primary-foreground">{{ member.name }}</li>
+        </ol>
+      </nav>
+      <p class="eyebrow animate-fade-up">{{ member.role }}</p>
+      <h1 class="display-1 mt-5 animate-fade-up [animation-delay:100ms]">{{ member.name }}</h1>
+      {% if member.credentials %}<p class="mt-5 font-sans text-sm tracking-wide text-accent animate-fade-up [animation-delay:150ms]">{{ member.credentials }}</p>{% endif %}
+      {% if member.summary %}<p class="lead mt-6 max-w-2xl animate-fade-up [animation-delay:200ms]">{{ member.summary }}</p>{% endif %}
+      <div class="mt-8 flex flex-wrap gap-3 animate-fade-up [animation-delay:250ms]">
+        <a href="mailto:{{ member.email|default:site.primary_email }}" class="btn btn-gold">{% icon "mail" %}Email {{ member.name.split.0 }}</a>
+        {% if member.phone %}<a href="{{ member.phone|tel_href }}" class="btn btn-outline-light">{% icon "phone" %}{{ member.phone }}</a>{% endif %}
+        {% if member.linkedin_url %}<a href="{{ member.linkedin_url }}" class="btn btn-outline-light" rel="noopener" target="_blank">{% icon "linkedin" %}LinkedIn</a>{% endif %}
+      </div>
+    </div>
+    <div class="lg:col-span-4 lg:col-start-9">
+      <div class="relative mx-auto aspect-[4/5] max-w-sm overflow-hidden border-x border-t border-accent/40 bg-midnight-soft lg:max-w-none">
+        {% if member.portrait_url %}
+          <img src="{{ member.portrait_url }}" alt="Portrait of {{ member.name }}" class="size-full object-cover object-top" fetchpriority="high">
+        {% else %}
+          <div class="flex size-full items-center justify-center font-serif text-8xl text-accent">{{ member.initials }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container grid gap-16 py-20 sm:py-24 lg:grid-cols-12">
+  <div class="lg:col-span-8">
+    {% if member.bio %}
+      <h2 class="eyebrow">Biography</h2>
+      <div class="prose-insight mt-6" data-reveal>{{ member.bio|safe }}</div>
     {% endif %}
-    <ul class="mt-10 space-y-3 font-sans text-sm">
-      {% if member.email %}<li><a href="mailto:{{ member.email }}" class="flex items-center gap-3 hover:text-secondary">{% icon "mail" "size-4 text-accent-ink" %}{{ member.email }}</a></li>{% endif %}
-      {% if member.phone %}<li><a href="{{ member.phone|tel_href }}" class="flex items-center gap-3 hover:text-secondary">{% icon "phone" "size-4 text-accent-ink" %}{{ member.phone }}</a></li>{% endif %}
-      {% if member.linkedin_url %}<li><a href="{{ member.linkedin_url }}" rel="noopener" target="_blank" class="flex items-center gap-3 hover:text-secondary">{% icon "linkedin" "size-4 text-accent-ink" %}LinkedIn</a></li>{% endif %}
-    </ul>
+  </div>
+  <aside class="space-y-10 lg:col-span-4">
     {% if member.practice_areas.all %}
-      <p class="eyebrow mt-10">Practice areas</p>
-      <ul class="mt-4 flex flex-wrap gap-2">
-        {% for area in member.practice_areas.all %}<li><a href="{{ area.get_absolute_url }}" class="tag hover:border-accent">{{ area.name }}</a></li>{% endfor %}
-      </ul>
+      <div data-reveal>
+        <h2 class="eyebrow">Practice areas</h2>
+        <ul class="mt-5 divide-y divide-border border-y border-border">
+          {% for area in member.practice_areas.all %}
+            <li><a href="{{ area.get_absolute_url }}" class="flex items-center gap-3 py-4 font-serif text-lg text-primary hover:text-secondary"><span class="text-accent-ink">{% icon area.icon "size-5" %}</span>{{ area.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
     {% endif %}
+    <div class="card" data-reveal>
+      <p class="font-serif text-xl text-primary">Work with {{ member.name.split.0 }}</p>
+      <p class="mt-2 font-body text-muted-foreground">Send a confidential enquiry and we will respond within one working day.</p>
+      <a href="{% url 'leads:contact' %}?subject={{ 'Enquiry for '|add:member.name|urlencode }}" class="btn btn-secondary mt-5 w-full">Send an enquiry</a>
+    </div>
   </aside>
-  <div class="prose-insight lg:col-span-8">{{ member.bio|safe }}</div>
 </div>
+
+{% if insights %}
+<section class="border-t border-border bg-muted/50 py-20">
+  <div class="container">
+    {% include "components/section_heading.html" with eyebrow="Insights" title="Written by "|add:member.name %}
+    <div class="mt-12 grid gap-6 md:grid-cols-3">{% for insight in insights %}{% include "components/insight_teaser.html" with insight=insight %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% include "components/cta_band.html" %}
 {% endblock %}

@@ -75,7 +75,7 @@ def test_styleguide_visible_to_staff(client, settings):
 
 def test_unknown_page_uses_branded_404(client, settings):
     settings.DEBUG = False
-    response = client.get("/practice-areas/")
+    response = client.get("/no-such-page/")
     assert response.status_code == 404
     assert "not on the record" in response.content.decode()
 

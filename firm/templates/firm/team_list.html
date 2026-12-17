@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block title %}Our team | {{ site.firm_name }}{% endblock %}
+{% block meta_description %}Meet the advocates of {{ site.firm_name }}, Nairobi.{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with eyebrow="Our team" title="The people behind your matter" lead="Meet the legal minds dedicated to your success. Our team combines deep industry knowledge with a commitment to excellence." crumb="Our team" %}
+<section class="py-20 sm:py-28">
+  <div class="container grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    {% for member in members %}
+      {% include "components/team_card.html" with member=member %}
+    {% empty %}
+      <p class="lead">Team profiles will be published here shortly.</p>
+    {% endfor %}
+  </div>
+</section>
+<section class="border-t border-border bg-muted/50">
+  <div class="container grid items-center gap-12 py-20 lg:grid-cols-2">
+    <div class="duotone aspect-[16/9]" data-reveal><img src="{% static 'img/photos/meeting.webp' %}" alt="" loading="lazy" class="size-full object-cover"></div>
+    <div data-reveal>
+      <p class="eyebrow">Careers</p>
+      <h2 class="display-2 mt-5 text-4xl">Join our team</h2>
+      <p class="lead mt-5">We are always looking for exceptional legal talent. If you share our commitment to excellence and integrity, we would love to hear from you.</p>
+      <a href="{% url 'pages:page' slug='careers' %}" class="btn btn-primary mt-8">Careers at the firm {% icon "arrow-right" "icon-arrow" %}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

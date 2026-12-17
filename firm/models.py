@@ -1,9 +1,13 @@
 from django.db import models
+from django.templatetags.static import static
 from django.urls import reverse
 
 from core.icons import ICON_CHOICES
 from core.richtext import RichTextField
 from core.uploads import UploadTo, image_validators
+
+# Portraits in static/img/team/<slug>.webp, used until a photo is uploaded.
+BUNDLED_PORTRAITS = {"okech-kennedy"}
 
 
 class OrderedQuerySet(models.QuerySet):
@@ -57,6 +61,11 @@ class Service(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def points(self):
+        """The description as a list: one point per line."""
+        return [line.strip(" -•\t") for line in self.description.splitlines() if line.strip(" -•\t")]
 
 
 class Sector(SeoFields):
@@ -115,3 +124,16 @@ class TeamMember(SeoFields):
 
     def get_absolute_url(self):
         return reverse("firm:team_member", kwargs={"slug": self.slug})
+
+    @property
+    def portrait_url(self):
+        """Uploaded photo, else a portrait shipped with the site (from the previous website)."""
+        if self.photo:
+            return self.photo.url
+        if self.slug in BUNDLED_PORTRAITS:
+            return static(f"img/team/{self.slug}.webp")
+        return ""
+
+    @property
+    def initials(self):
+        return "".join(part[0] for part in self.name.split()[:2]).upper()

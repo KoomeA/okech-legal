@@ -1,0 +1,8 @@
+{% extends "leads/email/base.html" %}
+{% block body %}
+<p style="margin:0 0 16px">Dear {{ download.name }},</p>
+<p style="margin:0 0 24px">Thank you for your interest in {{ site.firm_name }}. You can download our firm profile below. The link works for 7 days.</p>
+<p style="margin:0 0 24px"><a href="{{ url }}" style="display:inline-block;background:#5a1a14;color:#ffffff;text-decoration:none;padding:12px 22px;font-weight:600">Download the firm profile</a></p>
+<p style="margin:0 0 16px">If you would like to discuss how we can help, reply to this email or call us on {{ site.primary_phone }}.</p>
+<p style="margin:0">Kind regards,<br>{{ site.firm_name }}</p>
+{% endblock %}

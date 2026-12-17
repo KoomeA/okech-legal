@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} | {{ site.firm_name }}{% endblock %}
+{% block meta_description %}{{ page.seo_description|default:page.intro|default:page.title }}{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with eyebrow=site.firm_name title=page.title lead=page.intro crumb=page.title %}
+<div class="container py-20 sm:py-24">
+  <div class="prose-insight prose-page">{{ page.body|safe }}</div>
+  <p class="mt-16 font-sans text-sm text-muted-foreground">Last updated {{ page.updated_at|date:"j F Y" }}</p>
+</div>
+{% endblock %}

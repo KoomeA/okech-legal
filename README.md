@@ -11,11 +11,13 @@ The previous React/Cloudflare site lives in `legacy/` for reference until cutove
 
 ```
 config/      settings (all env-driven), urls, wsgi (Vercel entrypoint)
-core/        site-wide pieces: SiteSettings, Redirects, roles, dashboard data,
-             rich-text and upload helpers, health check, Supabase lockdown
-firm/        practice areas (+ services), sectors, team
+core/        site-wide pieces: SiteSettings, Pages (legal, careers), Redirects, roles,
+             dashboard data, home page, sitemap, rich-text and upload helpers,
+             health check, Supabase lockdown, content seed migration
+firm/        practice areas (+ services), sectors, team; their public pages
 insights/    articles, alerts, publications; workflow, signed draft previews
-leads/       enquiries, profile downloads, subscribers (export / import)
+leads/       enquiries, profile downloads, subscribers (export / import);
+             contact form, firm-profile gate, spam checks, notification emails
 templates/   base layout, partials, components, icons; admin/index.html (dashboard)
 assets/css/  Tailwind v4 source (site.css): brand tokens, fonts, components
 static/      fonts, images, vendored Alpine.js, site.js, admin/okech.css;

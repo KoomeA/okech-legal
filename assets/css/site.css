@@ -327,6 +327,45 @@
     @apply mt-2 font-sans text-sm text-destructive;
   }
 
+  select.field-input {
+    @apply appearance-none bg-[length:1.1rem] bg-[right_1rem_center] bg-no-repeat pr-11;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  .field-check {
+    @apply mt-0.5 size-5 shrink-0 accent-secondary;
+  }
+  /* Honeypot: off-screen for people, still in the DOM for bots */
+  .field-trap {
+    @apply absolute -left-[9999px] h-px w-px overflow-hidden;
+  }
+
+  /* Bulleted points with small gold squares */
+  .list-points > li {
+    @apply relative pl-6;
+  }
+  .list-points > li::before {
+    content: "";
+    @apply absolute top-[0.7em] left-0 size-1.5 bg-accent;
+  }
+
+  /* Photograph with a midnight duotone wash */
+  .duotone {
+    @apply relative isolate overflow-hidden bg-primary;
+  }
+  .duotone img {
+    @apply grayscale contrast-125;
+  }
+  .duotone::after {
+    content: "";
+    @apply pointer-events-none absolute inset-0 bg-primary mix-blend-multiply;
+    opacity: 0.55;
+  }
+
+  /* Plain content pages (privacy, terms): use with .prose-insight */
+  .prose-page h2 {
+    @apply mt-12 text-2xl;
+  }
+
   /* Badges / tags */
   .tag {
     @apply inline-flex items-center border border-border bg-muted px-2.5 py-1 font-sans text-xs font-medium tracking-wide text-primary;

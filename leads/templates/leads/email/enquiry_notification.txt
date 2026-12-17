@@ -1,0 +1,17 @@
+{% autoescape off %}New enquiry from the website
+
+Name:          {{ enquiry.name }}
+Email:         {{ enquiry.email }}
+Phone:         {{ enquiry.phone|default:"–" }}
+Organisation:  {{ enquiry.organisation|default:"–" }}
+Area of law:   {{ enquiry.practice_area|default:"Not specified" }}
+Subject:       {{ enquiry.subject|default:"–" }}
+Sent from:     {{ enquiry.source_path|default:"/contact/" }}
+
+{{ enquiry.message }}
+
+Open in the dashboard to assign it:
+{{ admin_url }}
+
+Reply to this email to answer {{ enquiry.name }} directly.
+{% endautoescape %}

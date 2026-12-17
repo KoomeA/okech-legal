@@ -1,6 +1,7 @@
 {% comment %}
 Inner-page hero on midnight with breadcrumb.
   {% include "components/page_hero.html" with eyebrow="Insights" title="Legal insights" lead="..." crumb="Insights" %}
+Optional parent crumb: parent="Practice areas" parent_href="/practice-areas/". Optional image_url for a duotone photo panel.
 {% endcomment %}
 {% load ui %}
 <section class="on-dark relative isolate overflow-hidden bg-primary">
@@ -12,6 +13,10 @@ Inner-page hero on midnight with breadcrumb.
         <ol class="flex items-center gap-2">
           <li><a href="/" class="transition-colors hover:text-accent">Home</a></li>
           <li aria-hidden="true" class="text-accent">/</li>
+          {% if parent %}
+            <li><a href="{{ parent_href }}" class="transition-colors hover:text-accent">{{ parent }}</a></li>
+            <li aria-hidden="true" class="text-accent">/</li>
+          {% endif %}
           <li aria-current="page" class="text-primary-foreground">{{ crumb }}</li>
         </ol>
       </nav>

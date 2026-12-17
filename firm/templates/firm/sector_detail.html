@@ -1,8 +1,47 @@
 {% extends "base.html" %}
+{% load ui %}
 {% block title %}{{ sector.seo_title|default:sector.name }} | {{ site.firm_name }}{% endblock %}
 {% block meta_description %}{{ sector.seo_description|default:sector.summary }}{% endblock %}
 {% block content %}
-{% include "components/page_hero.html" with eyebrow="Sector" title=sector.name lead=sector.summary crumb=sector.name %}
-<div class="container py-20"><div class="prose-insight">{{ sector.body|safe }}</div></div>
+{% url 'firm:sectors' as list_url %}
+{% include "components/page_hero.html" with eyebrow="Sector" title=sector.name lead=sector.summary crumb=sector.name parent="Sectors" parent_href=list_url %}
+<div class="container grid gap-16 py-20 sm:py-24 lg:grid-cols-12">
+  <div class="lg:col-span-8">
+    <h2 class="display-2 text-3xl" data-reveal>How we help</h2>
+    {% if sector.body %}<div class="prose-insight mt-6 [&_ul]:list-none [&_ul]:pl-0 [&_li]:relative [&_li]:pl-6 [&_li]:before:absolute [&_li]:before:top-[0.75em] [&_li]:before:left-0 [&_li]:before:size-1.5 [&_li]:before:bg-accent" data-reveal>{{ sector.body|safe }}</div>{% endif %}
+    {% if areas %}
+      <h2 class="display-2 mt-16 text-3xl" data-reveal>Practice areas we bring</h2>
+      <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+        {% for area in areas %}
+          <li data-reveal><a href="{{ area.get_absolute_url }}" class="card card-interactive flex items-center gap-4 p-5"><span class="icon-tile size-10">{% icon area.icon %}</span><span class="font-serif text-lg text-primary">{{ area.name }}</span></a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+  <aside class="lg:col-span-4">
+    <div class="card border-t-2 border-t-accent lg:sticky lg:top-28" data-reveal>
+      <p class="eyebrow">Speak to us</p>
+      <p class="mt-4 font-serif text-2xl leading-snug text-primary">Working in {{ sector.name|lower }}?</p>
+      <p class="mt-3 font-body leading-relaxed text-muted-foreground">Tell us about your business and the challenge in front of you.</p>
+      <a href="{% url 'leads:contact' %}?subject={{ sector.name|urlencode }}" class="btn btn-secondary mt-6 w-full">Send an enquiry {% icon "arrow-right" "icon-arrow" %}</a>
+    </div>
+    {% if other_sectors %}
+      <nav aria-label="Other sectors" class="mt-10" data-reveal>
+        <p class="eyebrow">Other sectors</p>
+        <ul class="mt-4 divide-y divide-border border-y border-border">
+          {% for other in other_sectors %}<li><a href="{{ other.get_absolute_url }}" class="flex items-center justify-between py-3 font-sans text-sm text-primary hover:text-secondary">{{ other.name }}{% icon "arrow-right" "size-4 text-accent-ink" %}</a></li>{% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+  </aside>
+</div>
+{% if insights %}
+<section class="border-t border-border bg-muted/50 py-20">
+  <div class="container">
+    {% include "components/section_heading.html" with eyebrow="Insights" title="Related insights" %}
+    <div class="mt-12 grid gap-6 md:grid-cols-3">{% for insight in insights %}{% include "components/insight_teaser.html" with insight=insight %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
 {% include "components/cta_band.html" %}
 {% endblock %}

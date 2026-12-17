@@ -1,6 +1,7 @@
 import logging
 
 from django.db import DatabaseError
+from django.utils.functional import SimpleLazyObject
 
 from .models import SiteSettings
 
@@ -30,6 +31,26 @@ def site(request):
         logger.exception("Site settings unavailable; using defaults")
         settings_obj = SiteSettings()
     return {"site": settings_obj}
+
+
+def _footer_links():
+    from firm.models import PracticeArea
+
+    from .models import Page
+
+    try:
+        return {
+            "areas": list(PracticeArea.objects.active().only("name", "slug")),
+            "pages": list(Page.objects.filter(is_published=True, show_in_footer=True).only("title", "slug")),
+        }
+    except DatabaseError:
+        logger.exception("Footer links unavailable")
+        return {"areas": [], "pages": []}
+
+
+def footer(request):
+    """Footer links, loaded only when a template actually uses them."""
+    return {"footer": SimpleLazyObject(_footer_links)}
 
 
 def navigation(request):

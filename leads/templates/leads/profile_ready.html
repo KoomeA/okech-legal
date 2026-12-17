@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Your firm profile | {{ site.firm_name }}{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="py-24 sm:py-32">
+  <div class="container max-w-2xl text-center">
+    <span class="icon-tile mx-auto size-16">{% icon "file-text" "size-7" %}</span>
+    {% if available %}
+      <h1 class="display-2 mt-8 animate-fade-up">Thank you, {{ download.name.split.0 }}</h1>
+      <p class="lead mt-6">Your copy of our firm profile is ready. We have also emailed the link to {{ download.email }}; it works for 7 days.</p>
+      <a href="{{ url }}" class="btn btn-secondary btn-lg mt-10">{% icon "download" %}Download the firm profile</a>
+    {% else %}
+      <h1 class="display-2 mt-8 animate-fade-up">Thank you, {{ download.name.split.0 }}</h1>
+      <p class="lead mt-6">We are finalising the latest edition of our firm profile. We have your details and will send it to {{ download.email }} as soon as it is ready.</p>
+    {% endif %}
+    <div class="mt-12 border-t border-border pt-8">
+      <p class="font-sans text-sm text-muted-foreground">Want to talk it through?</p>
+      <div class="mt-4 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="{% url 'leads:contact' %}" class="btn btn-primary">Book a consultation</a>
+        <a href="{% url 'firm:practice_areas' %}" class="btn btn-outline">Explore our practice areas</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

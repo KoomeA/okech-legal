@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Firm profile | {{ site.firm_name }}{% endblock %}
+{% block meta_description %}Download the {{ site.firm_name }} firm profile: our practice areas, sector experience and team.{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with eyebrow="Firm profile" title="Get our firm profile" lead="Our practice areas, sector experience and team in one PDF. Tell us where to send it." crumb="Firm profile" %}
+<section class="py-20">
+  <div class="container max-w-2xl">
+    <form method="post" action="{% url 'leads:firm_profile' %}" class="space-y-6 border border-border border-t-2 border-t-accent bg-card p-7 sm:p-10" novalidate>
+      {% csrf_token %}
+      {% include "components/form_guard.html" %}
+      {% include "components/field.html" with field=form.name %}
+      {% include "components/field.html" with field=form.email %}
+      <div class="grid gap-6 sm:grid-cols-2">
+        {% include "components/field.html" with field=form.phone %}
+        {% include "components/field.html" with field=form.organisation %}
+      </div>
+      {% include "components/field.html" with field=form.consent %}
+      <button type="submit" class="btn btn-secondary btn-lg w-full">{% icon "download" %}Get the profile</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -95,7 +95,7 @@ def test_subscriber_gets_a_unique_token():
 
 
 def test_public_detail_pages(client, area):
-    member = TeamMember.objects.create(name="Okech Kennedy", slug="okech-kennedy", role="Managing Partner")
+    member = TeamMember.objects.create(name="Jane Wanjiru", slug="jane-wanjiru", role="Associate")
     hidden = PracticeArea.objects.create(name="Hidden", slug="hidden", summary="x", is_active=False)
     assert client.get(area.get_absolute_url()).status_code == 200
     assert client.get(member.get_absolute_url()).status_code == 200
@@ -297,9 +297,9 @@ def test_assign_to_me_moves_new_enquiry_in_progress(client, client_care):
 
 
 # -- redirects -----------------------------------------------------------------
-@pytest.mark.parametrize("requested", ["/news-insights", "/news-insights/"])
+@pytest.mark.parametrize("requested", ["/old-news", "/old-news/"])
 def test_redirect_fallback_matches_with_or_without_slash(client, requested):
-    Redirect.objects.create(old_path="/news-insights", new_path="/insights/")
+    Redirect.objects.create(old_path="/old-news", new_path="/insights/")
     response = client.get(requested)
     assert response.status_code == 301
     assert response["Location"] == "/insights/"

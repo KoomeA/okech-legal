@@ -22,6 +22,7 @@ class Enquiry(models.Model):
         PracticeArea, null=True, blank=True, on_delete=models.SET_NULL, related_name="enquiries"
     )
     source_path = models.CharField("sent from page", max_length=300, blank=True)
+    consent = models.BooleanField("agreed to privacy notice", default=False)
 
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW, db_index=True)
     assigned_to = models.ForeignKey(
@@ -53,6 +54,7 @@ class ProfileDownload(models.Model):
     phone = models.CharField(max_length=40, blank=True)
     organisation = models.CharField(max_length=160, blank=True)
     message = models.TextField(blank=True)
+    consent = models.BooleanField("agreed to privacy notice", default=False)
     ip_hash = models.CharField(max_length=64, blank=True, editable=False)
     created_at = models.DateTimeField("requested", auto_now_add=True, db_index=True)
 

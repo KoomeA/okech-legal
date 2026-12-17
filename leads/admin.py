@@ -28,7 +28,7 @@ class EnquiryAdmin(BaseAdmin, ExportActionModelAdmin):
     search_fields = ("name", "email", "phone", "organisation", "subject", "message")
     date_hierarchy = "created_at"
     list_select_related = ("practice_area", "assigned_to")
-    readonly_fields = ("created_at", "updated_at", "source_path")
+    readonly_fields = ("created_at", "updated_at", "source_path", "consent")
     actions = ["mark_in_progress", "mark_closed"]
     actions_row = ["assign_to_me"]
     actions_detail = ["assign_to_me_detail", "close_detail"]
@@ -43,6 +43,7 @@ class EnquiryAdmin(BaseAdmin, ExportActionModelAdmin):
                     "subject",
                     "message",
                     ("source_path", "created_at"),
+                    "consent",
                 )
             },
         ),
@@ -102,7 +103,7 @@ class ProfileDownloadAdmin(BaseAdmin, ExportActionModelAdmin):
     list_filter = (("created_at", RangeDateFilter),)
     search_fields = ("name", "email", "organisation")
     date_hierarchy = "created_at"
-    readonly_fields = ("name", "email", "phone", "organisation", "message", "created_at")
+    readonly_fields = ("name", "email", "phone", "organisation", "message", "consent", "created_at")
 
     def has_add_permission(self, request):
         return False

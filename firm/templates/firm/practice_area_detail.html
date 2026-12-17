@@ -2,25 +2,98 @@
 {% load ui %}
 {% block title %}{{ area.seo_title|default:area.name }} | {{ site.firm_name }}{% endblock %}
 {% block meta_description %}{{ area.seo_description|default:area.summary }}{% endblock %}
+{% block og_title %}{{ area.seo_title|default:area.name }}{% endblock %}
+{% block og_description %}{{ area.seo_description|default:area.summary }}{% endblock %}
 {% block content %}
-{% include "components/page_hero.html" with eyebrow="Practice area" title=area.name lead=area.summary crumb=area.name %}
-<div class="container grid gap-16 py-20 lg:grid-cols-12">
-  <div class="prose-insight lg:col-span-7">{{ area.body|safe }}</div>
-  {% if area.services.all %}
-    <aside class="lg:col-span-5">
-      <div class="card">
-        <p class="eyebrow">How we help</p>
-        <ul class="mt-6 divide-y divide-border">
-          {% for service in area.services.all %}
-            <li class="py-4">
-              <p class="font-serif text-lg font-semibold text-primary">{{ service.name }}</p>
-              {% if service.description %}<p class="mt-1 font-body text-muted-foreground">{{ service.description }}</p>{% endif %}
-            </li>
-          {% endfor %}
-        </ul>
+{% url 'firm:practice_areas' as list_url %}
+{% include "components/page_hero.html" with eyebrow="Practice area" title=area.name lead=area.summary crumb=area.name parent="Practice areas" parent_href=list_url %}
+
+<div class="container grid gap-16 py-20 sm:py-24 lg:grid-cols-12">
+  <div class="lg:col-span-8">
+    {% if area.hero_image %}
+      <div class="duotone mb-12 aspect-[16/9]" data-reveal><img src="{{ area.hero_image.url }}" alt="" class="size-full object-cover"></div>
+    {% endif %}
+    {% if area.body %}<div class="prose-insight" data-reveal>{{ area.body|safe }}</div>{% endif %}
+
+    {% if area.services.all %}
+      <h2 class="display-2 mt-16 text-3xl" data-reveal>How we help</h2>
+      <div class="mt-8 divide-y divide-border border-y border-border" x-data="{ openItem: 0 }">
+        {% for service in area.services.all %}
+          <div data-reveal>
+            <h3>
+              <button type="button" class="flex w-full items-center justify-between gap-6 py-6 text-left font-serif text-xl font-semibold text-primary"
+                      @click="openItem = openItem === {{ forloop.counter0 }} ? null : {{ forloop.counter0 }}"
+                      :aria-expanded="(openItem === {{ forloop.counter0 }}).toString()" aria-controls="service-{{ service.pk }}">
+                {{ service.name }}
+                <span class="text-accent-ink transition-transform duration-300" :class="openItem === {{ forloop.counter0 }} && 'rotate-180'">{% icon "chevron-down" "size-5" %}</span>
+              </button>
+            </h3>
+            <div id="service-{{ service.pk }}" x-show="openItem === {{ forloop.counter0 }}" x-collapse.duration.400ms class="pb-7">
+              {% if service.points %}
+                <ul class="list-points space-y-3 font-body text-lg leading-relaxed text-muted-foreground">
+                  {% for point in service.points %}<li>{{ point }}</li>{% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
       </div>
-    </aside>
-  {% endif %}
+    {% endif %}
+  </div>
+
+  <aside class="space-y-8 lg:col-span-4">
+    <div class="card border-t-2 border-t-accent lg:sticky lg:top-28" data-reveal>
+      <p class="eyebrow">Speak to us</p>
+      <p class="mt-4 font-serif text-2xl leading-snug text-primary">Discuss a {{ area.name|lower }} matter</p>
+      <p class="mt-3 font-body leading-relaxed text-muted-foreground">Tell us briefly what you need and the right advocate will be in touch.</p>
+      <a href="{% url 'leads:contact' %}?area={{ area.slug }}" class="btn btn-secondary mt-6 w-full">Send an enquiry {% icon "arrow-right" "icon-arrow" %}</a>
+      <a href="{{ site.primary_phone|tel_href }}" class="btn btn-outline mt-3 w-full">{% icon "phone" %}{{ site.primary_phone }}</a>
+
+      {% if area.team_members.all %}
+        <div class="mt-8 border-t border-border pt-6">
+          <p class="font-sans text-xs font-semibold tracking-wide text-muted-foreground uppercase">Key contacts</p>
+          <ul class="mt-4 space-y-4">
+            {% for member in area.team_members.all %}
+              <li>
+                <a href="{{ member.get_absolute_url }}" class="group flex items-center gap-4">
+                  {% if member.portrait_url %}<img src="{{ member.portrait_url }}" alt="" class="size-14 object-cover object-top">{% else %}<span class="flex size-14 items-center justify-center bg-primary font-serif text-accent">{{ member.initials }}</span>{% endif %}
+                  <span><span class="block font-serif text-lg text-primary group-hover:text-secondary">{{ member.name }}</span><span class="block font-sans text-xs text-accent-ink">{{ member.role }}</span></span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+  </aside>
 </div>
+
+{% if insights %}
+<section class="border-t border-border bg-muted/50 py-20">
+  <div class="container">
+    {% include "components/section_heading.html" with eyebrow="Insights" title="Related insights" %}
+    <div class="mt-12 grid gap-6 md:grid-cols-3">
+      {% for insight in insights %}{% include "components/insight_teaser.html" with insight=insight %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if other_areas %}
+<section class="border-t border-border py-16">
+  <div class="container">
+    <p class="eyebrow">Other practice areas</p>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {% for other in other_areas %}
+        <li><a href="{{ other.get_absolute_url }}" class="card card-interactive flex items-center gap-4 p-5">
+          <span class="icon-tile size-10">{% icon other.icon %}</span>
+          <span class="font-serif text-lg text-primary">{{ other.name }}</span>
+        </a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
 {% include "components/cta_band.html" %}
 {% endblock %}

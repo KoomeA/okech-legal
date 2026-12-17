@@ -19,7 +19,7 @@ ROLES = {
         "firm": {"practicearea": ALL, "service": ALL, "sector": ALL, "teammember": ALL},
         "insights": {"insight": (*ALL, "publish"), "tag": ALL},
         "leads": {"enquiry": ALL, "profiledownload": ("view", "delete"), "subscriber": ALL},
-        "core": {"sitesettings": ("view", "change"), "redirect": ALL},
+        "core": {"sitesettings": ("view", "change"), "redirect": ALL, "page": ALL},
     },
     "Contributors": {
         "firm": {"practicearea": ("view",), "sector": ("view",), "teammember": ("view",)},

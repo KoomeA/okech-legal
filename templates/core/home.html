@@ -1,30 +1,203 @@
 {% extends "base.html" %}
 {% load static ui %}
-{# Temporary holding page until the redesigned public pages land. #}
-{% block header %}{% endblock %}
-{% block footer %}{% endblock %}
-{% block body_class %}bg-primary{% endblock %}
+{% block title %}{{ site.firm_name }} | Advocates in Nairobi, Kenya{% endblock %}
+{% block head %}
+<link rel="preload" as="image" href="{% static 'img/photos/office.webp' %}">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LegalService",
+  "name": "{{ site.firm_name|escapejs }}",
+  "url": "{{ request.scheme }}://{{ request.get_host }}/",
+  "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'img/logo-full.webp' %}",
+  "telephone": "{{ site.primary_phone|escapejs }}",
+  "email": "{{ site.primary_email|escapejs }}",
+  "address": {"@type": "PostalAddress", "streetAddress": "{{ site.address_line|escapejs }}", "addressLocality": "Nairobi", "addressCountry": "KE"},
+  "areaServed": "KE"
+}
+</script>
+{% endblock %}
+
 {% block content %}
-<section class="on-dark relative isolate flex min-h-svh items-center overflow-hidden bg-primary">
-  <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[radial-gradient(50rem_35rem_at_90%_-10%,color-mix(in_oklch,var(--color-secondary)_80%,transparent),transparent_70%),radial-gradient(40rem_30rem_at_-10%_110%,color-mix(in_oklch,var(--color-accent)_14%,transparent),transparent_70%)]"></div>
-  <div class="container py-16">
-    <div class="mx-auto max-w-3xl text-center">
-      <div class="mx-auto inline-flex animate-fade-up bg-paper px-5 py-4">
-        <img src="{% static 'img/mark.webp' %}" alt="" width="104" height="80" class="h-20 w-auto">
+{# ------------------------------------------------------------------ hero #}
+<section class="on-dark relative isolate overflow-hidden bg-primary">
+  <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[radial-gradient(55rem_35rem_at_100%_0%,color-mix(in_oklch,var(--color-secondary)_75%,transparent),transparent_70%)]"></div>
+  <div class="container grid items-center gap-14 pt-16 pb-20 sm:pt-20 lg:grid-cols-12 lg:gap-10 lg:pt-24 lg:pb-28">
+    <div class="lg:col-span-7">
+      <p class="eyebrow animate-fade-up">{{ site.tagline }}</p>
+      <h1 class="display-1 mt-6 animate-fade-up [animation-delay:100ms]">{{ site.hero_title }}</h1>
+      <p class="lead mt-7 max-w-2xl animate-fade-up [animation-delay:200ms]">{{ site.hero_subtitle }}</p>
+      <div class="mt-10 flex flex-col gap-3 animate-fade-up [animation-delay:300ms] sm:flex-row sm:flex-wrap">
+        <a href="{% url 'leads:contact' %}" class="btn btn-gold btn-lg">Book a consultation {% icon "arrow-right" "icon-arrow" %}</a>
+        <a href="{% url 'firm:practice_areas' %}" class="btn btn-outline-light btn-lg">Our expertise</a>
       </div>
-      <p class="mt-10 font-serif text-xl font-bold tracking-tight text-primary-foreground">{{ site.firm_name }}</p>
-      <p class="eyebrow eyebrow-center mt-4">{{ site.tagline }}</p>
-      <h1 class="display-1 mt-8 animate-fade-up [animation-delay:150ms]">Our new website is <em class="text-accent">on its way</em></h1>
-      <p class="lead mx-auto mt-6 max-w-xl">We are building a better home for our practice and insights. In the meantime, our team is available as usual.</p>
-      <div class="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
-        <a href="{{ site.primary_phone|tel_href }}" class="btn btn-gold btn-lg">{% icon "phone" %}{{ site.primary_phone }}</a>
-        <a href="mailto:{{ site.primary_email }}" class="btn btn-outline-light btn-lg">{% icon "mail" %}{{ site.primary_email }}</a>
+    </div>
+    <div class="relative lg:col-span-5">
+      <div class="frame-corners animate-fade-up [animation-delay:250ms]">
+        <div class="duotone aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]">
+          <img src="{% static 'img/photos/office.webp' %}" alt="" width="1376" height="768" fetchpriority="high" class="size-full object-cover">
+        </div>
       </div>
-      <address class="mx-auto mt-14 max-w-md border-t border-primary-foreground/10 pt-8 font-sans text-sm leading-relaxed not-italic">
-        {{ site.address|linebreaksbr }}
-        {% if site.secondary_phone %}<br><a href="{{ site.secondary_phone|tel_href }}" class="hover:text-accent">{{ site.secondary_phone }}</a>{% endif %}
-      </address>
+      <figure class="absolute -bottom-6 left-4 max-w-[17rem] bg-paper p-5 shadow-xl sm:left-auto sm:-left-8 sm:max-w-xs">
+        <blockquote class="font-serif text-lg leading-snug text-primary">“{{ site.founder_quote|default:"We do not just handle files; we engineer solutions." }}”</blockquote>
+        {% if founder %}<figcaption class="mt-3 font-sans text-xs font-semibold text-accent-ink">{{ founder.name }}, {{ founder.role }}</figcaption>{% endif %}
+      </figure>
+    </div>
+  </div>
+
+  {% if site.highlight_items %}
+    <div class="border-t border-primary-foreground/10">
+      <dl class="container grid grid-cols-2 gap-y-8 py-10 lg:grid-cols-4">
+        {% for item in site.highlight_items %}
+          <div class="flex flex-col-reverse gap-1 border-primary-foreground/10 px-1 sm:px-6 lg:border-l lg:first:border-l-0 lg:first:pl-0" data-reveal style="--reveal-delay: {% widthratio forloop.counter0 1 100 %}">
+            <dt class="font-sans text-sm">{{ item.label }}</dt>
+            <dd class="font-serif text-4xl font-semibold text-accent">{{ item.value }}</dd>
+          </div>
+        {% endfor %}
+      </dl>
+    </div>
+  {% endif %}
+</section>
+
+{# ------------------------------------------------------------- who we are #}
+<section id="about" class="py-24 sm:py-32">
+  <div class="container grid gap-16 lg:grid-cols-2 lg:items-start">
+    <div class="frame-corners order-last lg:sticky lg:top-32 lg:order-first lg:mt-4" data-reveal>
+      <img src="{% static 'img/photos/drafting.webp' %}" alt="An advocate reviewing a contract" width="1376" height="768" loading="lazy" class="w-full shadow-2xl">
+    </div>
+    <div>
+      {% include "components/section_heading.html" with eyebrow="Who we are" title=site.about_heading %}
+      {% if site.about_body %}<div class="mt-6 space-y-5 font-body text-lg leading-relaxed text-muted-foreground" data-reveal>{{ site.about_body|safe }}</div>{% endif %}
+      <div class="mt-10 space-y-7">
+        {% for item in commitments %}
+          {% include "components/feature.html" with icon_name=item.icon title=item.title text=item.text %}
+        {% endfor %}
+      </div>
     </div>
   </div>
 </section>
+
+{# ------------------------------------------------------------ practice areas #}
+{% if areas %}
+<section id="practice" class="border-y border-border bg-muted/50 py-24 sm:py-32">
+  <div class="container">
+    <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+      {% include "components/section_heading.html" with eyebrow="Our expertise" title="Specialised departments" lead="Our expertise is organised into specialised departments to ensure depth of service and technical excellence." %}
+      <a href="{% url 'firm:practice_areas' %}" class="btn btn-outline shrink-0" data-reveal>All practice areas {% icon "arrow-right" "icon-arrow" %}</a>
+    </div>
+    <div class="mt-14 grid gap-6 md:grid-cols-2">
+      {% for area in areas %}
+        {% include "components/practice_card.html" with area=area %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------------ values #}
+<section id="values" class="on-dark relative isolate overflow-hidden bg-primary py-24 sm:py-32">
+  <img src="{% static 'img/photos/scales.webp' %}" alt="" loading="lazy" aria-hidden="true" class="absolute inset-0 -z-20 size-full object-cover opacity-15 grayscale">
+  <div aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-b from-primary via-primary/90 to-primary"></div>
+  <div class="container">
+    {% include "components/section_heading.html" with eyebrow="Our ethos" title="Non-negotiable standards" lead="Our reputation is built on four pillars that define every client interaction." center=True %}
+    <div class="mt-16 grid gap-px bg-primary-foreground/10 sm:grid-cols-2 lg:grid-cols-4">
+      {% for value in values %}
+        <div class="bg-primary p-8 transition-colors duration-500 hover:bg-midnight-soft" data-reveal style="--reveal-delay: {% widthratio forloop.counter0 1 100 %}">
+          <span class="text-accent">{% icon value.icon "size-9" %}</span>
+          <h3 class="mt-6 font-serif text-xl font-semibold">{{ value.title }}</h3>
+          <p class="mt-3 leading-relaxed">{{ value.text }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ----------------------------------------------------------------- founder #}
+{% if founder %}
+<section id="founder" class="py-24 sm:py-32">
+  <div class="container grid gap-14 lg:grid-cols-12 lg:gap-20">
+    <div class="lg:col-span-5" data-reveal>
+      <div class="relative">
+        <div aria-hidden="true" class="absolute -top-4 -left-4 h-full w-full border border-accent/60"></div>
+        <div class="relative aspect-[4/5] overflow-hidden bg-primary">
+          {% if founder.portrait_url %}
+            <img src="{{ founder.portrait_url }}" alt="Portrait of {{ founder.name }}" loading="lazy" class="size-full object-cover object-top">
+          {% else %}
+            <div class="flex size-full items-center justify-center font-serif text-8xl text-accent">{{ founder.initials }}</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="lg:col-span-7 lg:pt-6">
+      {% include "components/section_heading.html" with eyebrow="Message from the founding partner" title="Building a practice around your success" %}
+      {% if site.founder_quote %}
+        <blockquote class="mt-8 border-l-2 border-secondary pl-6 font-serif text-2xl leading-snug text-secondary italic" data-reveal>“{{ site.founder_quote }}”</blockquote>
+      {% endif %}
+      {% if site.founder_message %}<div class="mt-8 space-y-5 font-body text-lg leading-relaxed text-muted-foreground" data-reveal>{{ site.founder_message|safe }}</div>{% endif %}
+      <div class="mt-10 flex flex-col gap-6 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between" data-reveal>
+        <div>
+          <p class="font-serif text-xl font-semibold text-primary">{{ founder.name }}</p>
+          <p class="font-sans text-sm text-accent-ink">{{ founder.role }}</p>
+          {% if founder.credentials %}<p class="mt-2 font-sans text-xs text-muted-foreground">{{ founder.credentials }}</p>{% endif %}
+        </div>
+        <a href="{{ founder.get_absolute_url }}" class="btn-link shrink-0">Full profile {% icon "arrow-right" %}</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ----------------------------------------------------------------- sectors #}
+{% if sectors %}
+<section id="sectors" class="on-dark bg-secondary py-24 sm:py-32">
+  <div class="container grid gap-14 lg:grid-cols-12">
+    <div class="lg:col-span-5">
+      {% include "components/section_heading.html" with eyebrow="Industries" title="Sector expertise" lead="We align our legal services with the commercial realities of key economic sectors, so our counsel is proactive rather than reactive." %}
+      <a href="{% url 'firm:sectors' %}" class="btn btn-outline-light mt-10" data-reveal>View all sectors {% icon "arrow-right" "icon-arrow" %}</a>
+    </div>
+    <ul class="grid gap-px self-start bg-primary-foreground/10 sm:grid-cols-2 lg:col-span-7">
+      {% for sector in sectors %}
+        <li class="bg-secondary sm:[&:last-child:nth-child(odd)]:col-span-2" data-reveal style="--reveal-delay: {% widthratio forloop.counter0 1 60 %}">
+          <a href="{{ sector.get_absolute_url }}" class="group flex h-full items-center justify-between gap-4 p-6 transition-colors duration-300 hover:bg-merlot-bright">
+            <span>
+              <span class="block font-serif text-lg text-primary-foreground">{{ sector.name }}</span>
+              <span class="mt-1 block font-sans text-sm">{{ sector.summary }}</span>
+            </span>
+            {% icon "arrow-up-right" "size-5 shrink-0 text-accent transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{# ---------------------------------------------------------------- insights #}
+{% if insights %}
+<section id="insights" class="py-24 sm:py-32">
+  <div class="container">
+    <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+      {% include "components/section_heading.html" with eyebrow="Insights" title="Latest from our advocates" lead="Analysis of new laws, rulings and market developments, written for business." %}
+      <a href="{% url 'insights:index' %}" class="btn btn-outline shrink-0" data-reveal>All insights {% icon "arrow-right" "icon-arrow" %}</a>
+    </div>
+    <div class="mt-14 grid gap-6 md:grid-cols-3">
+      {% for insight in insights %}{% include "components/insight_teaser.html" with insight=insight %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------- firm profile #}
+<section class="border-t border-border bg-muted/50 py-20">
+  <div class="container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+    <div class="max-w-2xl" data-reveal>
+      <p class="eyebrow">Firm profile</p>
+      <h2 class="heading-3 mt-4 text-3xl">Everything about our practice, in one document</h2>
+      <p class="mt-3 font-body text-lg leading-relaxed text-muted-foreground">Our departments, sector experience and team, ready to share with your board or procurement team.</p>
+    </div>
+    <div class="shrink-0" data-reveal>{% include "components/profile_dialog.html" with label="Download our profile" variant="btn-primary" size="btn-lg" %}</div>
+  </div>
+</section>
+
+{% include "components/cta_band.html" %}
 {% endblock %}

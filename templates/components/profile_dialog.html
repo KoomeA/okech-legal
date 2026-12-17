@@ -1,0 +1,41 @@
+{% comment %}
+Firm profile request: a button that opens a dialog with the form.
+Without JavaScript the button is a plain link to /firm-profile/.
+  {% include "components/profile_dialog.html" with label="Download our profile" variant="btn-outline" %}
+{% endcomment %}
+{% load ui leads %}
+{% profile_form as pform %}
+<div x-data="{ open: false }" class="contents">
+  <a href="{% url 'leads:firm_profile' %}" @click.prevent="open = true" class="btn {{ variant|default:'btn-outline' }}{% if size %} {{ size }}{% endif %}">
+    {% icon "download" %}{{ label|default:"Download firm profile" }}
+  </a>
+  <template x-teleport="body">
+    <div x-cloak x-show="open" x-trap.inert.noscroll="open" @keydown.escape.window="open = false" role="dialog" aria-modal="true" aria-labelledby="profile-dialog-title" class="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-6">
+      <div x-show="open" x-transition.opacity.duration.300ms class="absolute inset-0 bg-primary/70 backdrop-blur-sm" @click="open = false"></div>
+      <div x-show="open"
+           x-transition:enter="transition duration-500 ease-out-quint" x-transition:enter-start="translate-y-8 opacity-0" x-transition:enter-end="translate-y-0 opacity-100"
+           x-transition:leave="transition duration-200 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+           class="relative max-h-[92svh] w-full max-w-lg overflow-y-auto border-t-4 border-accent bg-background p-7 shadow-2xl sm:p-9">
+        <button type="button" class="absolute top-3 right-3 inline-flex size-11 items-center justify-center text-muted-foreground hover:text-primary" @click="open = false">
+          <span class="sr-only">Close</span>{% icon "x" "size-5" %}
+        </button>
+        <p class="eyebrow">Firm profile</p>
+        <h2 id="profile-dialog-title" class="heading-3 mt-4">Get our firm profile</h2>
+        <p class="mt-3 font-body leading-relaxed text-muted-foreground">Our practice areas, sector experience and team in one PDF. Tell us where to send it.</p>
+        <form method="post" action="{% url 'leads:firm_profile' %}" class="mt-7 space-y-5">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          {% include "components/form_guard.html" with form=pform %}
+          {% include "components/field.html" with field=pform.name %}
+          {% include "components/field.html" with field=pform.email %}
+          <div class="grid gap-5 sm:grid-cols-2">
+            {% include "components/field.html" with field=pform.phone %}
+            {% include "components/field.html" with field=pform.organisation %}
+          </div>
+          {% include "components/field.html" with field=pform.consent %}
+          <button type="submit" class="btn btn-secondary w-full">{% icon "download" %}Get the profile</button>
+        </form>
+      </div>
+    </div>
+  </template>
+</div>
