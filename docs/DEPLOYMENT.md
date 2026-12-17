@@ -45,7 +45,6 @@ to `KoomeA/okech-legal`, with `DJANGO_SECRET_KEY` and `NOTIFY_EMAILS` set. Still
 
 | Name | Value |
 |---|---|
-| `DJANGO_SECRET_KEY` | 50+ random characters (`python -c "import secrets;print(secrets.token_urlsafe(50))"`) |
 | `DATABASE_URL` | Supabase transaction pooler URL (port 6543) |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | from step 2 |
 | `R2_PUBLIC_DOMAIN` | `media.okechk.co.ke` |

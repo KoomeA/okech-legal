@@ -10,7 +10,7 @@ from pathlib import Path
 
 import environ
 from django.templatetags.static import static
-from django.urls import reverse_lazy
+from django.urls import reverse
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -265,6 +265,9 @@ def environment_callback(request):
     return _ENV_LABELS.get(VERCEL_ENV)
 
 
+# Links are callables, not reverse_lazy(): Vercel's build reads (and
+# serialises) settings before Django is set up, so nothing here may resolve
+# URLs at import time.
 UNFOLD = {
     "SITE_TITLE": "Okech K & Co Dashboard",
     "SITE_HEADER": "Okech K & Co",
@@ -314,7 +317,7 @@ UNFOLD = {
             {
                 "title": "Overview",
                 "items": [
-                    {"title": "Dashboard", "icon": "dashboard", "link": reverse_lazy("admin:index")},
+                    {"title": "Dashboard", "icon": "dashboard", "link": lambda request: reverse("admin:index")},
                     {"title": "View website", "icon": "open_in_new", "link": "/"},
                 ],
             },
@@ -325,18 +328,18 @@ UNFOLD = {
                     {
                         "title": "Site settings",
                         "icon": "tune",
-                        "link": reverse_lazy("admin:core_sitesettings_change"),
+                        "link": lambda request: reverse("admin:core_sitesettings_change"),
                     },
                     {
                         "title": "Users",
                         "icon": "person",
-                        "link": reverse_lazy("admin:auth_user_changelist"),
+                        "link": lambda request: reverse("admin:auth_user_changelist"),
                         "permission": lambda request: request.user.has_perm("auth.view_user"),
                     },
                     {
                         "title": "Groups",
                         "icon": "group",
-                        "link": reverse_lazy("admin:auth_group_changelist"),
+                        "link": lambda request: reverse("admin:auth_group_changelist"),
                         "permission": lambda request: request.user.has_perm("auth.view_group"),
                     },
                 ],
