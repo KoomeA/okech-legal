@@ -66,7 +66,7 @@
 
   {% if insight.hero_image %}
     <figure class="container pt-12">
-      <img src="{{ insight.hero_image.url }}" alt="{{ insight.hero_image_alt }}" class="aspect-[21/9] w-full object-cover">
+      <img src="{{ insight.hero_image.url }}" srcset="{{ insight.hero_image|thumb_url }} 800w, {{ insight.hero_image.url }} 2400w" sizes="(min-width: 1280px) 1200px, 100vw" alt="{{ insight.hero_image_alt }}" fetchpriority="high" class="aspect-[21/9] w-full object-cover">
       {% if insight.image_credit %}<figcaption class="mt-2 font-sans text-xs text-muted-foreground">{{ insight.image_credit }}</figcaption>{% endif %}
     </figure>
   {% endif %}

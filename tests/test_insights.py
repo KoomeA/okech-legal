@@ -48,16 +48,36 @@ def dispute():
     return PracticeArea.objects.get(slug="dispute-resolution")
 
 
-# -- seeded drafts -------------------------------------------------------------
-def test_legacy_articles_are_seeded_as_drafts(client, founder):
-    drafts = Insight.objects.filter(slug__in=["finance-act-2024-impact-on-smes", "arbitration-vs-litigation"])
-    assert drafts.count() == 2
-    assert Insight.objects.filter(status=Insight.Status.DRAFT).count() == 5
-    assert not Insight.objects.published().exists()
-    tax = Insight.objects.get(slug="finance-act-2024-impact-on-smes")
-    assert list(tax.authors.all()) == [founder]
-    assert tax.practice_areas.get().slug == "corporate-commercial-tax"
-    assert client.get(tax.get_absolute_url()).status_code == 404  # drafts stay private
+# -- old-site drafts removed ---------------------------------------------------
+def test_no_old_site_drafts_are_loaded():
+    assert not Insight.objects.exists()
+    assert not Tag.objects.exists()
+
+
+def test_removal_migration_keeps_edited_articles():
+    import importlib
+
+    from django.apps import apps
+
+    removal = importlib.import_module("insights.migrations.0003_remove_legacy_drafts")
+    placeholder = "<p>Summary</p><p><em>Carried over from the previous website, which only had this summary.</em></p>"
+    untouched = Insight.objects.create(slug="arbitration-vs-litigation", title="A", excerpt="x", body=placeholder)
+    edited = Insight.objects.create(slug="finance-act-2024-impact-on-smes", title="B", excerpt="x", body="<p>Real</p>")
+    live = Insight.objects.create(
+        slug="understanding-the-sectional-properties-act-2020",
+        title="C",
+        excerpt="x",
+        body=placeholder,
+        status=Insight.Status.PUBLISHED,
+    )
+    orphan = Tag.objects.create(name="Arbitration", slug="arbitration")
+    used = Tag.objects.create(name="Tax", slug="tax")
+    edited.tags.add(used)
+    removal.remove(apps, None)
+    assert not Insight.objects.filter(pk=untouched.pk).exists()
+    assert Insight.objects.filter(pk__in=[edited.pk, live.pk]).count() == 2
+    assert not Tag.objects.filter(pk=orphan.pk).exists()
+    assert Tag.objects.filter(pk=used.pk).exists()
 
 
 # -- contents helper -------------------------------------------------------------
@@ -114,7 +134,7 @@ def test_filters_by_type_area_sector_and_search(client, dispute):
     sector = Sector.objects.first()
     alert.sectors.add(sector)
     article = publish("tax-guide", body="<p>Withholding tax explained</p>")
-    article.tags.add(Tag.objects.get(slug="finance-act"))  # seeded with the drafts
+    article.tags.add(Tag.objects.create(name="Finance Act", slug="finance-act"))
 
     def slugs(query):
         response = client.get(f"/insights/?{query}")
@@ -228,7 +248,7 @@ def test_alert_without_author_or_contents(client):
 def test_preview_still_renders_drafts(client):
     from insights.preview import make_token
 
-    draft = Insight.objects.get(slug="arbitration-vs-litigation")
+    draft = Insight.objects.create(slug="work-in-progress", title="WIP", excerpt="x", body="<p>x</p>")
     response = client.get(reverse("insights:preview", args=[make_token(draft)]))
     assert response.status_code == 200
     assert b"not visible to the public" in response.content
@@ -239,10 +259,11 @@ def test_preview_still_renders_drafts(client):
 def test_rss_and_atom_feeds(client, founder):
     item = publish("in-the-feed")
     item.authors.add(founder)
+    Insight.objects.create(slug="secret-draft", title="Draft", excerpt="x")
     rss = client.get("/insights/feed/")
     assert rss["Content-Type"].startswith("application/rss+xml")
     assert b"/insights/in-the-feed/" in rss.content and b"Okech Kennedy" in rss.content
-    assert b"arbitration-vs-litigation" not in rss.content  # drafts excluded
+    assert b"secret-draft" not in rss.content  # drafts excluded
     atom = client.get("/insights/feed/atom/")
     assert atom["Content-Type"].startswith("application/atom+xml")
     assert b'<link rel="alternate" type="application/rss+xml"' in client.get("/").content
@@ -328,3 +349,60 @@ def test_newsletter_unsubscribe(client):
     subscriber.refresh_from_db()
     assert subscriber.status == Subscriber.Status.UNSUBSCRIBED and subscriber.unsubscribed_at
     assert b"You are unsubscribed" in client.get(url).content
+
+
+# -- image optimisation ------------------------------------------------------------
+@pytest.fixture
+def local_media(tmp_path, monkeypatch):
+    """Store uploads on disk for the test, whatever .env.local configures."""
+    from django.core.files.storage import FileSystemStorage
+
+    storage = FileSystemStorage(location=tmp_path, base_url="/media/")
+    for model, name in ((Insight, "hero_image"), (Insight, "og_image"), (TeamMember, "photo")):
+        monkeypatch.setattr(model._meta.get_field(name), "storage", storage)
+    return storage
+
+
+def jpeg_upload(width, height):
+    from io import BytesIO
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image
+
+    image = Image.new("RGB", (width, height), "navy")
+    exif = Image.Exif()
+    exif[0x010F] = "PhoneMaker"  # camera make: metadata that must not survive
+    buffer = BytesIO()
+    image.save(buffer, "JPEG", exif=exif)
+    return SimpleUploadedFile("holiday photo.JPG", buffer.getvalue(), content_type="image/jpeg")
+
+
+def test_uploads_are_resized_to_webp_with_a_card_copy(local_media):
+    from PIL import Image
+
+    insight = Insight(slug="pic", title="Pic", excerpt="x", hero_image=jpeg_upload(4000, 2000))
+    insight.save()
+    name = insight.hero_image.name
+    assert name.startswith("insights/") and name.endswith(".webp") and "holiday" not in name
+    with local_media.open(name) as fh:
+        stored = Image.open(fh)
+        assert stored.format == "WEBP" and stored.size == (2400, 1200)
+        assert not stored.getexif()
+    thumb = name.replace(".webp", ".w800.webp")
+    with local_media.open(thumb) as fh:
+        assert Image.open(fh).size == (800, 400)
+    from core.templatetags.ui import thumb_url
+
+    assert thumb_url(insight.hero_image) == f"/media/{thumb}"
+
+    insight.title = "Renamed"  # saving again leaves the stored image alone
+    insight.save()
+    assert insight.hero_image.name == name
+
+
+def test_small_portraits_are_not_enlarged(local_media):
+    member = TeamMember.objects.create(name="New Hire", slug="new-hire", role="Associate", photo=jpeg_upload(600, 750))
+    with local_media.open(member.photo.name) as fh:
+        from PIL import Image
+
+        assert Image.open(fh).size == (600, 750)

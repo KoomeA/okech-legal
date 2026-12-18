@@ -11,7 +11,7 @@
 <div class="container grid gap-16 py-20 sm:py-24 lg:grid-cols-12">
   <div class="lg:col-span-8">
     {% if area.hero_image %}
-      <div class="duotone mb-12 aspect-[16/9]" data-reveal><img src="{{ area.hero_image.url }}" alt="" class="size-full object-cover"></div>
+      <div class="duotone mb-12 aspect-[16/9]" data-reveal><img src="{{ area.hero_image.url }}" srcset="{{ area.hero_image|thumb_url }} 800w, {{ area.hero_image.url }} 2400w" sizes="(min-width: 1024px) 60vw, 100vw" alt="" class="size-full object-cover"></div>
     {% endif %}
     {% if area.body %}<div class="prose-insight" data-reveal>{{ area.body|safe }}</div>{% endif %}
 

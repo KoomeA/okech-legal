@@ -55,3 +55,13 @@ _JSON_ESCAPES = {ord(">"): "\\u003E", ord("<"): "\\u003C", ord("&"): "\\u0026"}
 def jsonld(data):
     """Serialise a dict for <script type="application/ld+json">, safe against </script>."""
     return mark_safe(json.dumps(data, ensure_ascii=False).translate(_JSON_ESCAPES))  # noqa: S308 - escaped above
+
+
+@register.filter
+def thumb_url(field_file):
+    """URL of the card-size copy made when the image was uploaded (core.images)."""
+    from core.images import thumb_name
+
+    if not field_file:
+        return ""
+    return field_file.storage.url(thumb_name(field_file.name))

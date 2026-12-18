@@ -80,8 +80,12 @@ DATABASE_URL='<session pooler URL>' uv run python manage.py createsuperuser
 - Send a test enquiry from `/contact/` and check that both emails arrive.
 - Sign up at `/newsletter/` with your own address, confirm from the email, and check that
   the subscriber shows as **Confirmed** in the dashboard.
-- Write and publish the five draft insights carried over from the old site (or delete
-  the ones you no longer want). Check `/insights/feed/` once something is published.
+- Publish a first insight and check `/insights/feed/`.
+- Images uploaded in the dashboard are converted to WebP and resized when saved. If images
+  were uploaded before Phase 6, create their card-sized copies once:
+  `DATABASE_URL='<session pooler URL>' uv run python manage.py make_thumbnails`
+- The Content Security Policy only allows images from this site and `R2_PUBLIC_DOMAIN`
+  (default `media.okechk.co.ke`). If media is served from another domain, set that variable.
 
 ## 6a. Staff accounts and roles
 
@@ -98,7 +102,7 @@ To add someone: **Settings → Users → Add**, tick **Staff status**, then add 
 group. Keep **Superuser status** for one or two people only.
 - Static files load (fonts, images and admin styles).
 
-## 7. Domain cutover (Phase 6, not now)
+## 7. Domain cutover (on hold until the firm says go)
 
 Only after the new site is complete: add `okechk.co.ke` and `www.okechk.co.ke` in Vercel →
 update DNS at Cloudflare as Vercel instructs → keep the old Worker until DNS has switched

@@ -286,12 +286,34 @@ All recommendations above are accepted. Canonical domain **okechk.co.ke**. Offic
 | 2. Design system | **Done in code**: Tailwind v4 (standalone CLI) with the exact brand tokens, self-hosted Playfair Display / Lora / Inter, base layout with sticky header, accessible mobile menu, footer, WhatsApp button, branded 404/500, component partials (section heading, page hero, feature, practice/insight cards, CTA band, form fields, article prose), scroll-reveal motion with reduced-motion support. Gallery at `/styleguide/`. |
 | 3. Content model and dashboard | **Done in code**: practice areas (with services), sectors, team, insights (types, workflow, scheduling, key takeaways, PDF attachments, SEO fields, reading time), tags, enquiries, profile downloads, subscribers, redirects. Unfold admin with tabbed editors, sanitised rich text, drag ordering, filters, bulk and row actions, CSV/Excel export and subscriber import. Roles: Editors, Contributors (draft and submit for review only), Client care (leads only). Signed 7-day preview links for drafts. Dashboard with KPIs, 12-week activity chart, insights by practice area, and work queues (unassigned enquiries, awaiting review, scheduled). |
 | 4. Public site and lead capture | **Done in code**: content from the old site moved into the database by a data migration (4 practice areas with 14 services, 7 sectors, the founder's profile, home-page copy). Pages: home (hero, highlights, who we are, practice areas, values, founder's message, sectors, latest insights, firm profile and call to action), practice areas and detail (services accordion, enquiry card, key contacts, related insights), sectors and detail, team and profile, a basic insights list, and editable legal pages (privacy, terms, disclaimer, careers). A working contact form that saves the enquiry and emails the firm and the visitor. The firm profile is behind a short form and a signed 7-day download link (redirects to a 10-minute signed R2 link). Spam protection: honeypot, signed time check and 5 per hour per IP (stored hashed). Consent is recorded on every form. Sitemap, robots.txt, JSON-LD (LegalService, Person) and a 301 from `/news-insights`. |
-| 5. Insights | **Done in code**: magazine-style index (lead story, two secondary stories, legal-alerts ribbon, publications shelf, latest-insights grid) with type tabs, practice-area and sector filters and search, swapped in place with htmx (shareable URLs, "Load more", works without JavaScript). Topic pages `/insights/topic/<practice-area>/` and author pages `/insights/author/<team-member>/`. Article page with contents list from the headings, reading-progress bar, drop cap, pull quotes, key takeaways, share (LinkedIn, X, WhatsApp, email, copy link), "Cite this" (OSCOLA), print stylesheet, author card with "Contact the author", related insights and a not-legal-advice note. `Article` / `NewsArticle` JSON-LD and article meta tags. RSS (`/insights/feed/`) and Atom (`/insights/feed/atom/`) feeds. Newsletter double opt-in: sign-up with topic choice and consent, 7-day confirmation link (confirmed with a button press, so mail scanners cannot confirm), unsubscribe page; the form never reveals whether an address is subscribed. The five article teasers from the old site are loaded as drafts. |
-| 6 | Not started |
+| 5. Insights | **Done in code**: magazine-style index (lead story, two secondary stories, legal-alerts ribbon, publications shelf, latest-insights grid) with type tabs, practice-area and sector filters and search, swapped in place with htmx (shareable URLs, "Load more", works without JavaScript). Topic pages `/insights/topic/<practice-area>/` and author pages `/insights/author/<team-member>/`. Article page with contents list from the headings, reading-progress bar, drop cap, pull quotes, key takeaways, share (LinkedIn, X, WhatsApp, email, copy link), "Cite this" (OSCOLA), print stylesheet, author card with "Contact the author", related insights and a not-legal-advice note. `Article` / `NewsArticle` JSON-LD and article meta tags. RSS (`/insights/feed/`) and Atom (`/insights/feed/atom/`) feeds. Newsletter double opt-in: sign-up with topic choice and consent, 7-day confirmation link (confirmed with a button press, so mail scanners cannot confirm), unsubscribe page; the form never reveals whether an address is subscribed. The five article teasers from the old site were loaded as drafts here and removed in Phase 6. |
+| 6. Hardening | **Done in code** (domain cutover on hold, at the firm's request): the five old draft articles are removed (a migration deletes them only if still untouched drafts, plus their unused tags). Security headers on every page: a Content Security Policy with a per-request nonce, `frame-ancestors 'none'`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, HSTS, nosniff and a strict referrer policy; the admin keeps Django's defaults. Uploaded images are converted to WebP, rotated upright and scaled down (heroes 2,400 px with an 800 px card copy, portraits 1,200 px); `make_thumbnails` backfills card copies. Pages use `srcset`, lazy loading and `fetchpriority` for the main image; the body font is preloaded. Hashed static files are cached for a year by browsers and Vercel's CDN. Accessibility fixes from an axe audit: contrast of the practice-area numbers, heading order on the team, topic and author pages, and the contact details list. |
+
+### Phase 6 results
+
+Measured locally against the production settings (no CDN), Lighthouse 12:
+
+| Page | Mobile (perf / a11y / best practice / SEO) | Desktop |
+|---|---|---|
+| Home | 95 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| Insights | 96 / 100 / 96* / 100 | 100 / 100 / 96* / 100 |
+| Article | 95 / 100 / 96* / 100 | 100 / 100 / 96* / 100 |
+| Practice area | 97 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| Contact | 98 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| Team | 98 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+
+\* Only because local test images are not served without R2; not an issue on Vercel.
+Layout shift is 0 on every page. axe-core finds no violations on 19 pages (desktop and
+mobile), including the open mobile menu, the firm-profile dialog, form errors and an empty
+insights search. Keyboard: the skip link is the first stop, the dialog traps and returns
+focus, and the insight type tabs work with the arrow keys.
+
+The policy allows `'unsafe-eval'` for scripts because Alpine.js needs it; all scripts are
+still limited to this site's own files, and inline scripts need the nonce.
 
 ### Phase 5 content decisions to confirm
 
-- **The five old articles** (digital lending, Finance Act 2024, Data Protection Act for employers, Sectional Properties Act, arbitration vs litigation) only ever had a title and a summary. They are drafts under **Insights** with those summaries, authors and practice areas filled in. Write each body and publish; nothing appears on the site until then.
+- **The five old articles** were removed in Phase 6, as requested. New insights are written under **Insights**.
 - **Newsletter sending** stays in a dedicated tool (decision D6). Export confirmed subscribers from **Subscribers**; the export includes each person's topics.
 
 ### Phase 4 content decisions to confirm

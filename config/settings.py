@@ -12,6 +12,8 @@ import environ
 from django.templatetags.static import static
 from django.urls import reverse
 
+from core.static_headers import add_cdn_cache_headers
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env()
@@ -68,6 +70,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "core.middleware.SecurityHeadersMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -143,6 +146,8 @@ USE_TZ = True
 # ---------------------------------------------------------------------------
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Let Vercel's CDN keep hashed static files for a year (core/static_headers.py).
+WHITENOISE_ADD_HEADERS_FUNCTION = add_cdn_cache_headers
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
 # ---------------------------------------------------------------------------
@@ -173,6 +178,7 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 R2_ACCOUNT_ID = env("R2_ACCOUNT_ID", default="")
+R2_PUBLIC_DOMAIN = env("R2_PUBLIC_DOMAIN", default=f"media.{SITE_DOMAIN}")
 STATIC_STORAGE = {
     "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
     if not DEBUG
@@ -201,7 +207,7 @@ if R2_ACCOUNT_ID:
             "OPTIONS": {
                 **_r2_common,
                 "bucket_name": env("R2_PUBLIC_BUCKET", default="okechk-media"),
-                "custom_domain": env("R2_PUBLIC_DOMAIN", default=f"media.{SITE_DOMAIN}"),
+                "custom_domain": R2_PUBLIC_DOMAIN,
                 "querystring_auth": False,
                 "object_parameters": {"CacheControl": "public, max-age=31536000, immutable"},
             },
@@ -253,6 +259,14 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 X_FRAME_OPTIONS = "DENY"
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+
+# Content Security Policy for the public site (core.middleware). Alpine.js
+# evaluates its x-* expressions, hence 'unsafe-eval'; the one inline script
+# carries a per-request nonce. Uploaded images come from R2's public domain.
+CSP_IMG_HOSTS = [f"https://{R2_PUBLIC_DOMAIN}"] if R2_ACCOUNT_ID else []
+CSP_FRAME_HOSTS = ["https://www.google.com", "https://maps.google.com"]
+PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
 if not DEBUG:
     SECURE_SSL_REDIRECT = env.bool("DJANGO_SECURE_SSL_REDIRECT", default=True)
     SESSION_COOKIE_SECURE = True

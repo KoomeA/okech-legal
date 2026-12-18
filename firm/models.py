@@ -3,6 +3,7 @@ from django.templatetags.static import static
 from django.urls import reverse
 
 from core.icons import ICON_CHOICES
+from core.images import optimise
 from core.richtext import RichTextField
 from core.uploads import UploadTo, image_validators
 
@@ -45,6 +46,10 @@ class PracticeArea(SeoFields):
 
     def __str__(self):
         return self.name
+
+    def save(self, *args, **kwargs):
+        optimise(self.hero_image, 2400, thumbnail=True)
+        super().save(*args, **kwargs)
 
     def get_absolute_url(self):
         return reverse("firm:practice_area", kwargs={"slug": self.slug})
@@ -121,6 +126,10 @@ class TeamMember(SeoFields):
 
     def __str__(self):
         return self.name
+
+    def save(self, *args, **kwargs):
+        optimise(self.photo, 1200)
+        super().save(*args, **kwargs)
 
     def get_absolute_url(self):
         return reverse("firm:team_member", kwargs={"slug": self.slug})

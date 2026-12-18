@@ -13,6 +13,8 @@ The previous React/Cloudflare site lives in `legacy/` for reference until cutove
 config/      settings (all env-driven), urls, wsgi (Vercel entrypoint)
 core/        site-wide pieces: SiteSettings, Pages (legal, careers), Redirects, roles,
              dashboard data, home page, sitemap, rich-text and upload helpers,
+             image optimisation (images.py, make_thumbnails), security headers
+             and CSP (middleware.py), static CDN headers (static_headers.py),
              health check, Supabase lockdown, content seed migration
 firm/        practice areas (+ services), sectors, team; their public pages
 insights/    articles, alerts, publications; workflow, signed draft previews;

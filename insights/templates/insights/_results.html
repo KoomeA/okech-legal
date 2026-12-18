@@ -91,6 +91,7 @@
 {% endif %}
 
 {% if page_obj.object_list %}
+  {% if not front %}<h2 class="sr-only">Insights</h2>{% endif %}
   <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
     {% include "insights/_page.html" %}
   </div>

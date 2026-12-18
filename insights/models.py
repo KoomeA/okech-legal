@@ -6,6 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import strip_tags
 
+from core.images import optimise
 from core.richtext import RichTextField
 from core.uploads import UploadTo, image_validators, pdf_validators
 from firm.models import PracticeArea, Sector, TeamMember
@@ -120,6 +121,8 @@ class Insight(models.Model):
         return self.title
 
     def save(self, *args, **kwargs):
+        optimise(self.hero_image, 2400, thumbnail=True)
+        optimise(self.og_image, 1200)
         words = len(strip_tags(self.body or "").split())
         self.reading_time = max(1, math.ceil(words / WORDS_PER_MINUTE))
         if self.status == self.Status.PUBLISHED and not self.published_at:

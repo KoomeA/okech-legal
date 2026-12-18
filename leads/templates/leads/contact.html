@@ -12,38 +12,38 @@
         <h2 class="display-2 text-3xl">Reach us directly</h2>
         <p class="mt-4 font-body text-lg leading-relaxed text-muted-foreground">Whether you have a specific legal question or need comprehensive representation, our team is ready to help.</p>
       </div>
-      <dl class="space-y-8 font-sans">
-        <div class="flex gap-5" data-reveal>
+      <ul class="space-y-8 font-sans" role="list">
+        <li class="flex gap-5" data-reveal>
           <div class="icon-tile">{% icon "map-pin" %}</div>
-          <div><dt class="font-serif text-lg font-semibold text-primary">Our office</dt>
-            <dd class="mt-1 leading-relaxed text-muted-foreground"><address class="not-italic">{{ site.address|linebreaksbr }}</address>
-              <a href="{{ site.directions_url }}" class="btn-link mt-2" rel="noopener" target="_blank">Get directions {% icon "arrow-up-right" %}</a></dd></div>
-        </div>
-        <div class="flex gap-5" data-reveal>
+          <div><h3 class="font-serif text-lg font-semibold text-primary">Our office</h3>
+            <div class="mt-1 leading-relaxed text-muted-foreground"><address class="not-italic">{{ site.address|linebreaksbr }}</address>
+              <a href="{{ site.directions_url }}" class="btn-link mt-2" rel="noopener" target="_blank">Get directions {% icon "arrow-up-right" %}</a></div></div>
+        </li>
+        <li class="flex gap-5" data-reveal>
           <div class="icon-tile">{% icon "phone" %}</div>
-          <div><dt class="font-serif text-lg font-semibold text-primary">Phone</dt>
-            <dd class="mt-1 space-y-1 text-muted-foreground">
+          <div><h3 class="font-serif text-lg font-semibold text-primary">Phone</h3>
+            <div class="mt-1 space-y-1 text-muted-foreground">
               <a href="{{ site.primary_phone|tel_href }}" class="block hover:text-secondary">{{ site.primary_phone }}</a>
               {% if site.secondary_phone %}<a href="{{ site.secondary_phone|tel_href }}" class="block hover:text-secondary">{{ site.secondary_phone }}</a>{% endif %}
               {% if site.whatsapp_number %}<a href="{{ site.whatsapp_url }}" class="btn-link" rel="noopener" target="_blank">{% icon "whatsapp" %}Message us on WhatsApp</a>{% endif %}
-            </dd></div>
-        </div>
-        <div class="flex gap-5" data-reveal>
+            </div></div>
+        </li>
+        <li class="flex gap-5" data-reveal>
           <div class="icon-tile">{% icon "mail" %}</div>
-          <div><dt class="font-serif text-lg font-semibold text-primary">Email</dt>
-            <dd class="mt-1 space-y-1 text-muted-foreground">
+          <div><h3 class="font-serif text-lg font-semibold text-primary">Email</h3>
+            <div class="mt-1 space-y-1 text-muted-foreground">
               <a href="mailto:{{ site.primary_email }}" class="block break-all hover:text-secondary">{{ site.primary_email }}</a>
               {% if site.secondary_email %}<a href="mailto:{{ site.secondary_email }}" class="block break-all hover:text-secondary">{{ site.secondary_email }}</a>{% endif %}
-            </dd></div>
-        </div>
+            </div></div>
+        </li>
         {% if site.office_hours %}
-          <div class="flex gap-5" data-reveal>
+          <li class="flex gap-5" data-reveal>
             <div class="icon-tile">{% icon "clock" %}</div>
-            <div><dt class="font-serif text-lg font-semibold text-primary">Office hours</dt>
-              <dd class="mt-1 leading-relaxed text-muted-foreground">{{ site.office_hours|linebreaksbr }}</dd></div>
-          </div>
+            <div><h3 class="font-serif text-lg font-semibold text-primary">Office hours</h3>
+              <div class="mt-1 leading-relaxed text-muted-foreground">{{ site.office_hours|linebreaksbr }}</div></div>
+          </li>
         {% endif %}
-      </dl>
+      </ul>
     </div>
 
     <div class="lg:col-span-7">

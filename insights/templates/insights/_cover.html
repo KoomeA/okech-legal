@@ -2,7 +2,11 @@
 {% load ui %}
 <div class="relative overflow-hidden bg-primary {{ ratio|default:'aspect-[16/10]' }}">
   {% if insight.hero_image %}
-    <img src="{{ insight.hero_image.url }}" alt="{{ insight.hero_image_alt }}" {% if not eager %}loading="lazy"{% endif %} class="size-full object-cover transition-transform duration-700 ease-out-quint group-hover:scale-[1.03]">
+    {% if eager %}
+      <img src="{{ insight.hero_image.url }}" srcset="{{ insight.hero_image|thumb_url }} 800w, {{ insight.hero_image.url }} 2400w" sizes="(min-width: 1024px) 60vw, 100vw" alt="{{ insight.hero_image_alt }}" fetchpriority="high" class="size-full object-cover transition-transform duration-700 ease-out-quint group-hover:scale-[1.03]">
+    {% else %}
+      <img src="{{ insight.hero_image|thumb_url }}" alt="{{ insight.hero_image_alt }}" loading="lazy" decoding="async" class="size-full object-cover transition-transform duration-700 ease-out-quint group-hover:scale-[1.03]">
+    {% endif %}
   {% else %}
     <div aria-hidden="true" class="absolute inset-0 bg-[radial-gradient(40rem_20rem_at_100%_0%,color-mix(in_oklch,var(--color-secondary)_75%,transparent),transparent_70%)]"></div>
     <div aria-hidden="true" class="absolute inset-0 flex flex-col justify-between p-6 sm:p-8">

@@ -4,7 +4,8 @@
 {% block meta_description %}Meet the advocates of {{ site.firm_name }}, Nairobi.{% endblock %}
 {% block content %}
 {% include "components/page_hero.html" with eyebrow="Our team" title="The people behind your matter" lead="Meet the legal minds dedicated to your success. Our team combines deep industry knowledge with a commitment to excellence." crumb="Our team" %}
-<section class="py-20 sm:py-28">
+<section class="py-20 sm:py-28" aria-labelledby="team-heading">
+  <h2 id="team-heading" class="sr-only">Our advocates</h2>
   <div class="container grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
     {% for member in members %}
       {% include "components/team_card.html" with member=member %}

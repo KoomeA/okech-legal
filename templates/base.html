@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>document.documentElement.classList.replace("no-js", "js")</script>
+  <script nonce="{{ request.csp_nonce }}">document.documentElement.classList.replace("no-js", "js")</script>
   <title>{% block title %}{{ site.firm_name }}{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}{{ site.firm_name }} is a progressive, full-service law firm in Nairobi, Kenya, providing strategic legal advisory and representation.{% endblock %}">
   {% block meta_robots %}{% endblock %}
@@ -22,6 +22,7 @@
   <link rel="icon" href="{% static 'favicon.ico' %}" sizes="any">
   <link rel="preload" href="{% static 'fonts/playfair-display-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{% static 'fonts/inter-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/lora-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   {% tailwind_css %}
   <script defer src="{% static 'js/site.js' %}"></script>
   <script defer src="{% static 'vendor/alpine-focus-3.17.6.min.js' %}"></script>

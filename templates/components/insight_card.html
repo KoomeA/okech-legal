@@ -5,7 +5,7 @@ Insight teaser card. Expects: href, category, title, excerpt, date (date object 
 <article class="card card-interactive group flex flex-col p-0" data-reveal>
   {% if image_url %}
     <div class="aspect-[16/10] overflow-hidden bg-muted">
-      <img src="{{ image_url }}" alt="" loading="lazy" class="size-full object-cover transition-transform duration-700 ease-out-quint group-hover:scale-105">
+      <img src="{{ image_url }}" alt="" loading="lazy" decoding="async" class="size-full object-cover transition-transform duration-700 ease-out-quint group-hover:scale-105">
     </div>
   {% endif %}
   <div class="flex flex-1 flex-col p-7">
