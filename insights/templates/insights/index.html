@@ -3,7 +3,11 @@
 {% block title %}{% if topic %}{{ topic.name }} insights{% elif author %}Insights by {{ author.name }}{% else %}Insights{% endif %}{% if page_obj.number > 1 %} (page {{ page_obj.number }}){% endif %} | {{ site.firm_name }}{% endblock %}
 {% block meta_description %}{% if topic %}Articles, legal alerts and publications on {{ topic.name|lower }} from the advocates of {{ site.firm_name }}.{% elif author %}Articles and legal alerts by {{ author.name }}, {{ author.role }} at {{ site.firm_name }}.{% else %}Legal insights, alerts and publications on Kenyan law from the advocates of {{ site.firm_name }}.{% endif %}{% endblock %}
 {% block meta_robots %}{% if filtered %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
-{% block head %}<script defer src="{% static 'vendor/htmx-2.0.11.min.js' %}"></script>{% endblock %}
+{% block head %}
+  {# Back/forward reloads the page: a restored htmx snapshot would confuse Alpine #}
+  <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true}'>
+  <script defer src="{% static 'vendor/htmx-2.0.11.min.js' %}"></script>
+{% endblock %}
 {% block content %}
 
 {# Masthead #}
@@ -63,7 +67,7 @@
 </section>
 
 {# Filters: htmx swaps the results without a page reload and keeps the URL shareable #}
-<div class="print-hidden sticky top-20 z-30 border-b border-border bg-background/95 backdrop-blur-md">
+<div class="print-hidden z-30 border-b lg:sticky lg:top-20 border-border bg-background/95 backdrop-blur-md">
   <form id="insight-filters" action="{{ action }}" method="get" role="search" aria-label="Filter insights" class="container"
         hx-get="{{ action }}" hx-target="#insights-results" hx-push-url="true" hx-sync="this:replace"
         hx-trigger="change, submit, input changed delay:400ms from:#id_q" hx-indicator="#insights-results"
@@ -74,8 +78,8 @@
         {% for radio in form.type %}<label class="type-tab">{{ radio.tag }}{{ radio.choice_label }}</label>{% endfor %}
       </fieldset>
     {% endif %}
-    <div class="grid gap-3 py-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_14rem_14rem_auto]">
-      <div class="relative sm:col-span-2 lg:col-span-1">
+    <div class="grid grid-cols-2 gap-3 py-4 lg:grid-cols-[minmax(0,1fr)_14rem_14rem_auto]">
+      <div class="relative col-span-2 lg:col-span-1 [&_input]:pl-11">
         <label for="id_q" class="sr-only">Search insights</label>
         <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-muted-foreground">{% icon "search" "size-4" %}</span>
         {{ form.q }}
@@ -83,7 +87,7 @@
       {% if not topic %}
         <div><label for="id_area" class="sr-only">Practice area</label>{{ form.area }}</div>
       {% endif %}
-      <div{% if topic %} class="lg:col-span-2"{% endif %}><label for="id_sector" class="sr-only">Sector</label>{{ form.sector }}</div>
+      <div{% if topic %} class="col-span-2"{% endif %}><label for="id_sector" class="sr-only">Sector</label>{{ form.sector }}</div>
       <noscript><button type="submit" class="btn btn-primary w-full">Apply</button></noscript>
     </div>
   </form>

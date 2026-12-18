@@ -15,9 +15,11 @@ core/        site-wide pieces: SiteSettings, Pages (legal, careers), Redirects, 
              dashboard data, home page, sitemap, rich-text and upload helpers,
              health check, Supabase lockdown, content seed migration
 firm/        practice areas (+ services), sectors, team; their public pages
-insights/    articles, alerts, publications; workflow, signed draft previews
+insights/    articles, alerts, publications; workflow, signed draft previews;
+             index with htmx filters, topic/author pages, article page, RSS/Atom
 leads/       enquiries, profile downloads, subscribers (export / import);
-             contact form, firm-profile gate, spam checks, notification emails
+             contact form, firm-profile gate, newsletter double opt-in,
+             spam checks, notification emails
 templates/   base layout, partials, components, icons; admin/index.html (dashboard)
 assets/css/  Tailwind v4 source (site.css): brand tokens, fonts, components
 static/      fonts, images, vendored Alpine.js, site.js, admin/okech.css;

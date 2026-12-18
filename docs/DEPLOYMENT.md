@@ -78,6 +78,10 @@ DATABASE_URL='<session pooler URL>' uv run python manage.py createsuperuser
 - Review the draft legal pages under **Pages** (privacy, terms, disclaimer, careers)
   before launch.
 - Send a test enquiry from `/contact/` and check that both emails arrive.
+- Sign up at `/newsletter/` with your own address, confirm from the email, and check that
+  the subscriber shows as **Confirmed** in the dashboard.
+- Write and publish the five draft insights carried over from the old site (or delete
+  the ones you no longer want). Check `/insights/feed/` once something is published.
 
 ## 6a. Staff accounts and roles
 

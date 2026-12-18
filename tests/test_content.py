@@ -210,10 +210,10 @@ def test_contributor_cannot_publish(client, contributor):
     url = reverse("admin:insights_insight_add")
     response = client.post(url, insight_form(status=Insight.Status.PUBLISHED))
     assert response.status_code == 200  # form re-rendered with an error
-    assert not Insight.objects.exists()
+    assert not Insight.objects.filter(slug="draft").exists()
     response = client.post(url, insight_form(status=Insight.Status.IN_REVIEW))
     assert response.status_code == 302
-    insight = Insight.objects.get()
+    insight = Insight.objects.get(slug="draft")
     assert insight.created_by == contributor
     assert insight.status == Insight.Status.IN_REVIEW
 

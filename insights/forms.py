@@ -15,7 +15,7 @@ class InsightFilterForm(forms.Form):
 
     type = forms.ChoiceField(required=False, choices=[("", "All"), *Insight.Type.choices], widget=forms.RadioSelect)
     area = forms.ModelChoiceField(
-        required=False, queryset=PracticeArea.objects.none(), to_field_name="slug", empty_label="All practice areas"
+        required=False, queryset=PracticeArea.objects.none(), to_field_name="slug", empty_label="All areas"
     )
     sector = forms.ModelChoiceField(
         required=False, queryset=Sector.objects.none(), to_field_name="slug", empty_label="All sectors"
@@ -35,7 +35,7 @@ class InsightFilterForm(forms.Form):
         for name in ("area", "sector"):
             self.fields[name].widget.attrs["class"] = "field-input"
         self.fields["q"].widget.attrs.update(
-            {"class": "field-input pl-11", "type": "search", "placeholder": "Search insights", "autocomplete": "off"}
+            {"class": "field-input", "type": "search", "placeholder": "Search insights", "autocomplete": "off"}
         )
 
     @property
