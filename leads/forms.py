@@ -31,7 +31,10 @@ class StyledForm:
         self.fields["consent"].label = consent_label()
         for name, field in self.fields.items():
             widget = field.widget
-            if isinstance(widget, (forms.HiddenInput, forms.CheckboxInput)) or name == "website":
+            if isinstance(widget, forms.CheckboxInput):
+                widget.attrs.setdefault("class", "field-check")
+                continue
+            if isinstance(widget, forms.HiddenInput) or name == "website":
                 continue
             widget.attrs.setdefault("class", INPUT)
 
@@ -93,3 +96,30 @@ class ProfileDownloadForm(StyledForm, SpamProtectedForm, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.style_fields()
+
+
+class NewsletterForm(StyledForm, SpamProtectedForm, forms.Form):
+    email = forms.EmailField(
+        label="Email address",
+        widget=forms.EmailInput(attrs={"autocomplete": "email", "placeholder": "you@company.com"}),
+    )
+    name = forms.CharField(
+        label="Name", max_length=120, required=False, widget=forms.TextInput(attrs={"autocomplete": "name"})
+    )
+    interests = forms.ModelMultipleChoiceField(
+        label="Topics you are interested in",
+        queryset=PracticeArea.objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        help_text="Leave blank to hear about everything.",
+    )
+    consent = consent_field()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["interests"].queryset = PracticeArea.objects.active()
+        self.style_fields()
+        self.fields["interests"].widget.attrs.pop("class", None)
+
+    def clean_email(self):
+        return self.cleaned_data["email"].strip().lower()

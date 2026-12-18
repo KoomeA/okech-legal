@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Newsletter | {{ site.firm_name }}{% endblock %}
+{% block meta_description %}Legal insights and alerts from {{ site.firm_name }}, sent to your inbox.{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with eyebrow="Newsletter" title="Legal insights in your inbox" lead="New laws, court decisions and practical guidance from our advocates. Choose the topics that matter to you." crumb="Newsletter" parent="Insights" parent_href="/insights/" %}
+<section class="py-20 sm:py-24">
+  <div class="container max-w-2xl">
+    <div class="card p-8 sm:p-10">
+      {% include "components/newsletter_form.html" %}
+    </div>
+  </div>
+</section>
+{% endblock %}

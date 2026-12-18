@@ -2,6 +2,7 @@ import secrets
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from firm.models import PracticeArea
 
@@ -80,7 +81,10 @@ class Subscriber(models.Model):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True)
     interests = models.ManyToManyField(PracticeArea, blank=True, related_name="subscribers")
     token = models.CharField(max_length=64, unique=True, default=new_token, editable=False)
+    consent = models.BooleanField("agreed to privacy notice", default=False)
+    ip_hash = models.CharField(max_length=64, blank=True, editable=False)
     created_at = models.DateTimeField("signed up", auto_now_add=True)
+    confirmation_sent_at = models.DateTimeField(null=True, blank=True)
     confirmed_at = models.DateTimeField(null=True, blank=True)
     unsubscribed_at = models.DateTimeField(null=True, blank=True)
 
@@ -89,3 +93,21 @@ class Subscriber(models.Model):
 
     def __str__(self):
         return self.email
+
+    CONFIRMATION_DAYS = 7
+
+    @property
+    def confirmation_expired(self):
+        sent = self.confirmation_sent_at or self.created_at
+        return sent < timezone.now() - timezone.timedelta(days=self.CONFIRMATION_DAYS)
+
+    def confirm(self):
+        self.status = self.Status.CONFIRMED
+        self.confirmed_at = timezone.now()
+        self.unsubscribed_at = None
+        self.save(update_fields=["status", "confirmed_at", "unsubscribed_at"])
+
+    def unsubscribe(self):
+        self.status = self.Status.UNSUBSCRIBED
+        self.unsubscribed_at = timezone.now()
+        self.save(update_fields=["status", "unsubscribed_at"])

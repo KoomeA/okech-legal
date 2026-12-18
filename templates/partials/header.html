@@ -5,7 +5,7 @@
   @scroll.window.passive="scrolled = window.scrollY > 8"
   @keydown.escape.window="open = false"
   :class="scrolled ? 'shadow-[0_8px_30px_-18px] shadow-primary/40 bg-background/90' : 'bg-background'"
-  class="sticky top-0 z-50 border-b border-border backdrop-blur-md transition-[background-color,box-shadow] duration-300 supports-[backdrop-filter]:bg-background/80"
+  class="print-hidden sticky top-0 z-50 border-b border-border backdrop-blur-md transition-[background-color,box-shadow] duration-300 supports-[backdrop-filter]:bg-background/80"
 >
   <div class="container flex h-20 items-center justify-between gap-6">
     {% include "partials/logo.html" %}

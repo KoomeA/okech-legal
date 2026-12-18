@@ -1,5 +1,5 @@
 {% load ui %}
-<footer class="on-dark relative overflow-hidden bg-primary font-sans text-sm">
+<footer class="print-hidden on-dark relative overflow-hidden bg-primary font-sans text-sm">
   <div aria-hidden="true" class="pointer-events-none absolute -top-40 -right-40 size-[28rem] rounded-full bg-secondary/30 blur-3xl"></div>
   <div class="container relative pt-20 pb-10">
     <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
@@ -55,6 +55,7 @@
             <li><a href="{{ item.href }}" class="transition-colors hover:text-accent">{{ item.label }}</a></li>
           {% endfor %}
           <li><a href="{% url 'leads:firm_profile' %}" class="transition-colors hover:text-accent">Firm profile</a></li>
+          <li><a href="{% url 'leads:newsletter' %}" class="transition-colors hover:text-accent">Newsletter</a></li>
         </ul>
       </nav>
     </div>

@@ -1,0 +1,24 @@
+{% comment %}Newsletter sign-up form. Expects `form` (leads.forms.NewsletterForm).{% endcomment %}
+{% load ui %}
+<form method="post" action="{% url 'leads:newsletter' %}" class="grid gap-6">
+  {% csrf_token %}
+  {% include "components/form_guard.html" %}
+  <div class="grid gap-5 sm:grid-cols-2">
+    {% include "components/field.html" with field=form.email %}
+    {% include "components/field.html" with field=form.name %}
+  </div>
+  {% if form.interests.field.queryset %}
+    <fieldset>
+      <legend class="field-label">{{ form.interests.label }} <span class="font-normal text-muted-foreground">(optional)</span></legend>
+      <div class="mt-1 flex flex-wrap gap-2">
+        {% for choice in form.interests %}<label class="chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
+      </div>
+      <p class="field-help">{{ form.interests.help_text }}</p>
+    </fieldset>
+  {% endif %}
+  {% include "components/field.html" with field=form.consent %}
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <button type="submit" class="btn btn-secondary">{% icon "mail" %}Subscribe</button>
+    <p class="font-sans text-xs text-muted-foreground">We will email you once to confirm. Unsubscribe at any time.</p>
+  </div>
+</form>

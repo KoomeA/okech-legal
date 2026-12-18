@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Check your inbox | {{ site.firm_name }}{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="py-24 sm:py-32">
+  <div class="container max-w-2xl text-center">
+    <span class="icon-tile mx-auto size-16">{% icon "mail" "size-7" %}</span>
+    <h1 class="display-2 mt-8 animate-fade-up">Check your inbox</h1>
+    <p class="lead mt-6">If this address is not already subscribed, we have sent an email with a link to confirm. Your subscription starts once you confirm.</p>
+    <p class="mt-6 font-sans text-sm text-muted-foreground">Nothing there after a few minutes? Check your spam folder.</p>
+    <div class="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+      <a href="{% url 'insights:index' %}" class="btn btn-primary">Back to insights</a>
+      <a href="/" class="btn btn-outline">Home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

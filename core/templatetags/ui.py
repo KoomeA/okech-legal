@@ -1,5 +1,6 @@
 """Small template helpers for the public site's design system."""
 
+import json
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -45,3 +46,12 @@ def tel_href(number):
     """'+254 722 225 225' -> 'tel:+254722225225'."""
     digits = re.sub(r"[^\d+]", "", str(number or ""))
     return f"tel:{digits}" if digits else ""
+
+
+_JSON_ESCAPES = {ord(">"): "\\u003E", ord("<"): "\\u003C", ord("&"): "\\u0026"}
+
+
+@register.filter
+def jsonld(data):
+    """Serialise a dict for <script type="application/ld+json">, safe against </script>."""
+    return mark_safe(json.dumps(data, ensure_ascii=False).translate(_JSON_ESCAPES))  # noqa: S308 - escaped above

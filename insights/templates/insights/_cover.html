@@ -1,0 +1,14 @@
+{% comment %}Insight image, or a typographic midnight cover when there is none. Expects: insight. Optional: ratio (aspect class), eager.{% endcomment %}
+{% load ui %}
+<div class="relative overflow-hidden bg-primary {{ ratio|default:'aspect-[16/10]' }}">
+  {% if insight.hero_image %}
+    <img src="{{ insight.hero_image.url }}" alt="{{ insight.hero_image_alt }}" {% if not eager %}loading="lazy"{% endif %} class="size-full object-cover transition-transform duration-700 ease-out-quint group-hover:scale-[1.03]">
+  {% else %}
+    <div aria-hidden="true" class="absolute inset-0 bg-[radial-gradient(40rem_20rem_at_100%_0%,color-mix(in_oklch,var(--color-secondary)_75%,transparent),transparent_70%)]"></div>
+    <div aria-hidden="true" class="absolute inset-0 flex flex-col justify-between p-6 sm:p-8">
+      <span class="font-sans text-[0.65rem] font-semibold tracking-[0.2em] text-accent uppercase">{{ insight.get_type_display }}</span>
+      <span class="h-px w-12 bg-accent"></span>
+    </div>
+    <div aria-hidden="true" class="absolute -right-4 -bottom-10 font-serif text-[11rem] leading-none text-primary-foreground/[0.06]">&ldquo;</div>
+  {% endif %}
+</div>

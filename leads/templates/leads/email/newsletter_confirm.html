@@ -1,0 +1,8 @@
+{% extends "leads/email/base.html" %}
+{% block body %}
+<p style="margin:0 0 16px">Dear {{ subscriber.name|default:"reader" }},</p>
+<p style="margin:0 0 24px">Thank you for signing up for legal insights from {{ site.firm_name }}. Please confirm your subscription. The link works for {{ days }} days.</p>
+<p style="margin:0 0 24px"><a href="{{ confirm_url }}" style="display:inline-block;background:#5a1a14;color:#ffffff;text-decoration:none;padding:12px 22px;font-weight:600">Confirm my subscription</a></p>
+<p style="margin:0 0 16px">If you did not sign up, ignore this email and you will not hear from us.</p>
+<p style="margin:0">Kind regards,<br>{{ site.firm_name }}</p>
+{% endblock %}

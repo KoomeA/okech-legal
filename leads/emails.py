@@ -60,3 +60,15 @@ def profile_link(download, url):
         context,
         reply_to=[site.primary_email],
     )
+
+
+def newsletter_confirmation(subscriber, request):
+    site = SiteSettings.get_solo()
+    context = {
+        "subscriber": subscriber,
+        "site": site,
+        "confirm_url": request.build_absolute_uri(reverse("leads:newsletter_confirm", args=[subscriber.token])),
+        "unsubscribe_url": request.build_absolute_uri(reverse("leads:newsletter_unsubscribe", args=[subscriber.token])),
+        "days": subscriber.CONFIRMATION_DAYS,
+    }
+    _send(f"Please confirm your subscription | {site.firm_name}", [subscriber.email], "newsletter_confirm", context)

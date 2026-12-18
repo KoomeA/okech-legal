@@ -1,0 +1,11 @@
+{% autoescape off %}Dear {{ subscriber.name|default:"reader" }},
+
+Thank you for signing up for legal insights from {{ site.firm_name }}. Please confirm your subscription by opening this link (it works for {{ days }} days):
+
+{{ confirm_url }}
+
+If you did not sign up, ignore this email and you will not hear from us.
+
+Kind regards,
+{{ site.firm_name }}
+{% endautoescape %}

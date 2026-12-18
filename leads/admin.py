@@ -118,8 +118,18 @@ class SubscriberAdmin(BaseAdmin, ImportExportModelAdmin):
     list_filter = (("status", ChoicesDropdownFilter), ("interests", RelatedDropdownFilter))
     search_fields = ("email", "name")
     autocomplete_fields = ("interests",)
-    readonly_fields = ("created_at", "confirmed_at", "unsubscribed_at")
-    fields = ("email", "name", "status", "interests", "created_at", "confirmed_at", "unsubscribed_at")
+    readonly_fields = ("consent", "created_at", "confirmation_sent_at", "confirmed_at", "unsubscribed_at")
+    fields = (
+        "email",
+        "name",
+        "status",
+        "interests",
+        "consent",
+        "created_at",
+        "confirmation_sent_at",
+        "confirmed_at",
+        "unsubscribed_at",
+    )
 
     @display(
         description="Status",

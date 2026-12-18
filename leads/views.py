@@ -1,9 +1,11 @@
 import logging
 
 from django.core import signing
+from django.db import IntegrityError, transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
@@ -12,8 +14,8 @@ from core.models import SiteSettings
 from firm.models import PracticeArea
 
 from . import emails
-from .forms import EnquiryForm, ProfileDownloadForm
-from .models import Enquiry, ProfileDownload
+from .forms import EnquiryForm, NewsletterForm, ProfileDownloadForm
+from .models import Enquiry, ProfileDownload, Subscriber
 from .spam import ip_hash, over_rate_limit
 
 logger = logging.getLogger(__name__)
@@ -117,3 +119,109 @@ def firm_profile_file(request, token):
         disposition = f'attachment; filename="{PROFILE_FILENAME}"'
         return redirect(storage.url(profile.name, parameters={"ResponseContentDisposition": disposition}))
     return FileResponse(profile.open("rb"), as_attachment=True, filename=PROFILE_FILENAME)
+
+
+# -- newsletter (double opt-in) -------------------------------------------------
+RESEND_AFTER = timezone.timedelta(minutes=15)
+
+
+def _subscribe(request, data):
+    """Record a sign-up and send the confirmation email.
+
+    The visitor sees the same "check your inbox" page whatever happens here,
+    so the form cannot be used to find out who is subscribed.
+    """
+    subscriber = Subscriber.objects.filter(email__iexact=data["email"]).first()
+    now = timezone.now()
+    if subscriber is None:
+        subscriber = Subscriber(email=data["email"], ip_hash=ip_hash(request))
+    elif subscriber.status == Subscriber.Status.CONFIRMED:
+        return  # already subscribed; nothing to confirm
+    elif (
+        subscriber.status == Subscriber.Status.PENDING
+        and subscriber.confirmation_sent_at
+        and now - subscriber.confirmation_sent_at < RESEND_AFTER
+    ):
+        return  # an email went out moments ago; do not flood the inbox
+
+    subscriber.name = data.get("name") or subscriber.name
+    subscriber.status = Subscriber.Status.PENDING
+    subscriber.consent = True
+    subscriber.confirmation_sent_at = now
+    try:
+        with transaction.atomic():
+            subscriber.save()
+            subscriber.interests.set(data.get("interests") or [])
+    except IntegrityError:  # the same address submitted twice at once
+        return
+    emails.newsletter_confirmation(subscriber, request)
+
+
+@never_cache
+@require_http_methods(["GET", "HEAD", "POST"])
+def newsletter(request):
+    if request.method == "POST":
+        form = NewsletterForm(request.POST, auto_id="newsletter_%s")
+        if form.is_valid():
+            if form.is_spam:
+                logger.info("Discarded spam newsletter sign-up")
+                return redirect("leads:newsletter_sent")
+            if over_rate_limit(Subscriber, request):
+                form.add_error(None, RATE_LIMITED)
+            else:
+                _subscribe(request, form.cleaned_data)
+                return redirect("leads:newsletter_sent")
+    else:
+        form = NewsletterForm(auto_id="newsletter_%s")
+    return render(request, "leads/newsletter.html", {"form": form})
+
+
+@require_safe
+def newsletter_sent(request):
+    return render(request, "leads/newsletter_sent.html")
+
+
+def _subscriber_or_invalid(request, token):
+    subscriber = Subscriber.objects.filter(token=token).first()
+    if subscriber is None:
+        return None, render(request, "leads/newsletter_status.html", {"state": "invalid"}, status=404)
+    return subscriber, None
+
+
+@never_cache
+@require_http_methods(["GET", "HEAD", "POST"])
+def newsletter_confirm(request, token):
+    # Confirming takes a button press (POST): mail scanners that open every
+    # link in an email must not confirm on the reader's behalf.
+    subscriber, invalid = _subscriber_or_invalid(request, token)
+    if invalid:
+        return invalid
+    pending = subscriber.status == Subscriber.Status.PENDING
+    if pending and subscriber.confirmation_expired:
+        state = "expired"
+    elif pending and request.method == "POST":
+        subscriber.confirm()
+        return redirect("leads:newsletter_confirm", token=token)
+    elif pending:
+        state = "confirm"
+    elif subscriber.status == Subscriber.Status.CONFIRMED:
+        state = "confirmed"
+    else:
+        state = "unsubscribed"
+    return render(request, "leads/newsletter_status.html", {"state": state, "subscriber": subscriber})
+
+
+@never_cache
+@require_http_methods(["GET", "HEAD", "POST"])
+def newsletter_unsubscribe(request, token):
+    subscriber, invalid = _subscriber_or_invalid(request, token)
+    if invalid:
+        return invalid
+    if subscriber.status == Subscriber.Status.UNSUBSCRIBED:
+        state = "unsubscribed"
+    elif request.method == "POST":
+        subscriber.unsubscribe()
+        return redirect("leads:newsletter_unsubscribe", token=token)
+    else:
+        state = "unsubscribe"
+    return render(request, "leads/newsletter_status.html", {"state": state, "subscriber": subscriber})

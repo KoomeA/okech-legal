@@ -397,6 +397,56 @@
   .prose-insight a {
     @apply decoration-accent decoration-2 underline-offset-4;
   }
+  /* Pull quotes: merlot rule on the left, Playfair */
+  .prose-insight blockquote {
+    @apply my-10 border-l-2 border-secondary pl-6 text-primary;
+  }
+  .prose-insight blockquote p::before,
+  .prose-insight blockquote p::after {
+    content: none;
+  }
+  .prose-insight hr {
+    @apply mx-auto my-12 h-px w-16 border-0 bg-accent;
+  }
+  /* Anchored headings clear the sticky header */
+  .prose-insight h2[id] {
+    @apply scroll-mt-28;
+  }
+  /* Drop cap on the opening paragraph of an article */
+  .prose-dropcap > p:first-of-type::first-letter {
+    @apply float-left mt-1 mr-3 font-serif text-7xl leading-[0.85] font-semibold text-secondary;
+  }
+
+  /* Selectable chips (checkbox or radio inside a label) */
+  .chip {
+    @apply inline-flex cursor-pointer items-center gap-2 border border-border bg-card px-3.5 py-2 font-sans text-sm font-medium text-primary transition-colors select-none hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+  }
+  .chip input {
+    @apply sr-only;
+  }
+
+  /* Type tabs on the Insights index (radio buttons styled as tabs) */
+  .type-tab {
+    @apply relative cursor-pointer py-3 font-sans text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-primary has-checked:text-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-primary;
+  }
+  .type-tab input {
+    @apply sr-only;
+  }
+  .type-tab::after {
+    content: "";
+    @apply absolute inset-x-0 -bottom-px h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-300 ease-out-quint;
+  }
+  .type-tab:has(:checked)::after {
+    @apply scale-x-100;
+  }
+
+  /* "In this article" list: the current section is marked by site.js */
+  .toc-link {
+    @apply -ml-px block border-l border-transparent py-1.5 pl-4 font-sans text-sm leading-snug text-muted-foreground transition-colors hover:text-primary;
+  }
+  .toc-link[aria-current="true"] {
+    @apply border-accent font-medium text-primary;
+  }
 }
 
 /* ---------------------------------------------------------------- motion */
@@ -420,5 +470,51 @@
       opacity: 1;
       transform: none;
     }
+  }
+}
+
+/* Controls that need JavaScript (copy, print) are hidden without it */
+.no-js [data-js-only] {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------- htmx */
+@layer utilities {
+  .htmx-request.results-loading,
+  .htmx-request .results-loading {
+    opacity: 0.45;
+    transition: opacity 0.2s;
+  }
+}
+
+/* ---------------------------------------------------------------- print */
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .print-hidden {
+    display: none !important;
+  }
+  .on-dark,
+  .on-dark * {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .prose-insight {
+    max-width: none;
+    font-size: 11pt;
+  }
+  .prose-insight a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    word-break: break-all;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
