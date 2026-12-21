@@ -3,6 +3,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 # Vercel's Django builder imports the settings module *without* django.setup()
 # and JSON-serialises it. Anything that resolves URLs or touches the app
 # registry at import time breaks the deploy, so reproduce that here.
@@ -24,3 +26,13 @@ def test_settings_load_without_django_setup():
         check=False,
     )
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["pub-abc.r2.dev", "https://pub-abc.r2.dev", "https://pub-abc.r2.dev/", " http://pub-abc.r2.dev// "],
+)
+def test_public_media_domain_accepts_a_pasted_url(value):
+    from config.settings import bare_host
+
+    assert bare_host(value) == "pub-abc.r2.dev"

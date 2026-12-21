@@ -6,6 +6,7 @@ All environment-specific values come from environment variables (see
 set as project environment variables.
 """
 
+import re
 from pathlib import Path
 
 import environ
@@ -178,7 +179,14 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 R2_ACCOUNT_ID = env("R2_ACCOUNT_ID", default="")
-R2_PUBLIC_DOMAIN = env("R2_PUBLIC_DOMAIN", default=f"media.{SITE_DOMAIN}")
+
+
+def bare_host(value):
+    """Reduce a pasted URL such as "https://pub-x.r2.dev/" to its host name."""
+    return re.sub(r"^https?://|/+$", "", value.strip())
+
+
+R2_PUBLIC_DOMAIN = bare_host(env("R2_PUBLIC_DOMAIN", default=f"media.{SITE_DOMAIN}"))
 STATIC_STORAGE = {
     "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
     if not DEBUG

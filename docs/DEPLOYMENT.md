@@ -53,7 +53,8 @@ shows `/styleguide/` on the login-protected deployments; **remove it at cutover*
 |---|---|
 | `DATABASE_URL` | Supabase transaction pooler URL (port 6543) |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | from step 2 |
-| `R2_PUBLIC_DOMAIN` | `media.okechk.co.ke` |
+| `R2_PUBLIC_BUCKET`, `R2_PRIVATE_BUCKET` | bucket names (defaults `okechk-media`, `okechk-private`) |
+| `R2_PUBLIC_DOMAIN` | the public bucket's host, e.g. `media.okechk.co.ke` or `pub-….r2.dev` (a pasted `https://` URL also works) |
 | `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` | from step 3 |
 | `NOTIFY_EMAILS` | comma-separated inboxes for enquiry alerts, e.g. `litigation@okechk.co.ke` |
 
